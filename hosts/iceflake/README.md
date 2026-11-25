@@ -5,6 +5,11 @@ render offloading. No PRIME bus IDs or global NVIDIA offload variables are set.
 The shared graphics module enables both 64-bit and 32-bit graphics support.
 The desktop uses this repository's Hyprland configuration.
 
+The shared Hyprland configuration enables touchpad suppression while typing and
+keeps tap-to-click available. A libinput quirk pairs keyd's virtual keyboard
+with the touchpad. Key repeat starts after 400 ms; this does not fix physical
+key chatter.
+
 AMD is loaded in the initrd for early display initialization. A driver-based udev
 rule creates `/dev/dri/amd-integrated`, independent of PCI addresses and DRM card
 numbering. Hyprland uses only this device through `AQ_DRM_DEVICES`. The SDDM login

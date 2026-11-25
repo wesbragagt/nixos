@@ -7,6 +7,14 @@ let
   swapKeyboards = config.wes.host.swapAltSuperKeyboards;
 in
 {
+  # keyd's virtual keyboard must be paired with the internal touchpad by libinput.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [keyd virtual keyboard]
+    MatchUdevType=keyboard
+    MatchName=keyd*keyboard
+    AttrKeyboardIntegration=internal
+  '';
+
   services.keyd = {
     enable = true;
     keyboards.default = {

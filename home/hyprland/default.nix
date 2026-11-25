@@ -82,7 +82,7 @@ let
       emulate_discrete_scroll = 1
 
       touchpad {
-        disable_while_typing = false
+        disable_while_typing = true
         natural_scroll = false
         scroll_factor = 0.7
       }
@@ -94,7 +94,7 @@ let
       float_switch_override_focus = 0
       mouse_refocus = 0
       kb_layout = us
-      repeat_delay = 250
+      repeat_delay = 400
       repeat_rate = 40
     }
 
