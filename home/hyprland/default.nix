@@ -18,11 +18,6 @@ let
     suspendRequiresNoSsh = false;
   }
   // (hostProfile.hypridle or { });
-  monitorConfig =
-    if isLaptop then
-      "eDP-1,preferred,auto,auto"
-    else
-      ",preferred,auto,1";
   wirelessAutostartLine = lib.optionalString hasWireless "    exec-once = nm-applet --indicator\n";
   hyprlandConfigText = ''
     exec-once = dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user stop hyprland-session.target && systemctl --user start hyprland-session.target
@@ -144,7 +139,7 @@ let
     ${lib.optionalString transcribeEnabled "bind = $mod SHIFT, U, exec, transcribe toggle"}
     ${lib.optionalString dictateEnabled "bind = $mod, D, exec, dictate start"}
     ${lib.optionalString dictateEnabled "bindr = $mod, D, exec, dictate stop"}
-    ${lib.optionalString isLaptop "bindl = , switch:on:Lid Switch, exec, ${kanshictl} switch docked-lg-lid-closed"}
+    ${lib.optionalString isLaptop "bindl = , switch:on:Lid Switch, exec, ${closeDockedLid}"}
     ${lib.optionalString isLaptop "bindl = , switch:off:Lid Switch, exec, ${kanshictl} switch docked-lg"}
     bind = $mod SHIFT, l, exec, kill -35 $(pgrep -fo nwg-dock)
 
@@ -168,7 +163,7 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     exec-once = blueman-applet
     exec-once = swww-daemon
 
-    monitor = ${monitorConfig},bitdepth,10
+    ${if isLaptop then "source = ${config.xdg.configHome}/hypr/monitors.conf" else "monitor = ,preferred,auto,1,bitdepth,10"}
     render {
       cm_fs_passthrough = 2
     }
@@ -272,6 +267,23 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
       "systemctl suspend";
   restartBar = "${pkgs.systemd}/bin/systemctl --user restart quickshell.service";
   kanshictl = "${config.services.kanshi.package}/bin/kanshictl";
+  lgMonitor = "LG Electronics LG ULTRAGEAR 411MXXQ3K634";
+  lgMode = "2560x1440@164.96";
+  hyprctl = "${config.wayland.windowManager.hyprland.finalPackage}/bin/hyprctl";
+  lgMirror = target: ''${hyprctl} keyword monitor "desc:${lgMonitor},${lgMode},2560x0,1,mirror,${target}"'';
+  closeDockedLid = pkgs.writeShellScript "close-docked-lid" ''
+    set -e
+    monitors=$(${hyprctl} -j monitors all)
+    ${pkgs.jq}/bin/jq -e --arg lg "${lgMonitor}" 'any(.[]; .description == $lg)' <<< "$monitors" >/dev/null || exit 0
+    workspace=$(${pkgs.jq}/bin/jq -r '.[] | select(.name == "eDP-1" and (.disabled | not)) | .activeWorkspace | if .id > 0 then .id else "name:" + .name end' <<< "$monitors")
+
+    # Unmirror first so Hyprland has an independent output to move the workspaces to.
+    ${lgMirror "none"}
+    ${kanshictl} switch docked-lg-lid-closed
+    if [[ -n "$workspace" ]]; then
+      ${hyprctl} dispatch focusworkspaceoncurrentmonitor "$workspace"
+    fi
+  '';
 in
 {
   home.packages = with pkgs; [
@@ -281,6 +293,10 @@ in
 
   xdg.configFile."hypr/hyprlock.conf" = {
     text = builtins.readFile ./hyprlock.conf;
+  };
+
+  xdg.configFile."hypr/monitors.conf" = lib.mkIf isLaptop {
+    source = config.lib.file.mkOutOfStoreSymlink "${repoRoot}/home/hyprland/monitors.conf";
   };
 
   xdg.configFile."hypr/hyprland.conf" = lib.mkForce {
@@ -330,27 +346,26 @@ in
         profile.name = "docked-lg";
         profile.outputs = [
           {
-            criteria = "LG Electronics LG ULTRAGEAR 411MXXQ3K634";
-            mode = "2560x1440@164.96Hz";
+            criteria = lgMonitor;
+            mode = "${lgMode}Hz";
             scale = 1.0;
-            position = "0,0";
+            position = "2560,0";
           }
           {
-            # Assumes iceflake's 1600-wide logical panel (Hyprland auto scale 1.6), centered under the LG.
             criteria = "eDP-1";
             status = "enable";
-            position = "480,1440";
+            position = "0,0";
           }
         ];
-        profile.exec = [ restartBar ];
+        profile.exec = [ ''${lgMirror "eDP-1"} && ${restartBar}'' ];
       }
       {
         # Listed after docked-lg so hotplug picks the open-lid layout; only the lid binds select it.
         profile.name = "docked-lg-lid-closed";
         profile.outputs = [
           {
-            criteria = "LG Electronics LG ULTRAGEAR 411MXXQ3K634";
-            mode = "2560x1440@164.96Hz";
+            criteria = lgMonitor;
+            mode = "${lgMode}Hz";
             scale = 1.0;
             position = "0,0";
           }
