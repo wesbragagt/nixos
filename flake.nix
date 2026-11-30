@@ -228,7 +228,7 @@
             hypridle = {
               lockTimeout = 300;
               dpmsTimeout = 330;
-              suspendTimeout = 1800;
+              suspendTimeout = null;
             };
             # Bootstrap without secrets until this host is enrolled in SOPS.
             sopsHostKeyPath = null;

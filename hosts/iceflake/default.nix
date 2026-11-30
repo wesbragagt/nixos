@@ -38,6 +38,10 @@ in
 
   # Restrict the desktop compositor to AMD; NVIDIA stays available to apps.
   environment.sessionVariables.AQ_DRM_DEVICES = "/dev/dri/amd-integrated";
+  # EGL discovery can open NVIDIA even when Hyprland uses the AMD DRM device.
+  # Unset this for applications that explicitly need NVIDIA EGL.
+  environment.sessionVariables.__EGL_VENDOR_LIBRARY_FILENAMES =
+    "/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json";
 
   # The login screen uses its own compositor, before the user session starts.
   services.displayManager.sddm.wayland.compositor = "kwin";

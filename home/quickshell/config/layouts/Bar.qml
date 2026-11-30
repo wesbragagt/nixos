@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../shared" as Shared
 import "../features/launcher" as Launcher
 import "../features/system-metrics" as Metrics
 import "../features/workspaces" as Workspaces
@@ -33,7 +34,7 @@ PanelWindow {
   required property var lockState
   required property var vantaState
 
-  WlrLayershell.keyboardFocus: (networkWidget.focusRequired || dictationWidget.focusRequired) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: (batteryWidget.focusRequired || networkWidget.focusRequired || dictationWidget.focusRequired) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
   anchors { top: true; left: true; right: true }
   implicitHeight: 32
   color: "transparent"
@@ -66,7 +67,7 @@ PanelWindow {
     spacing: 20
     Launcher.Widget { featureState: bar.launcherState }
     Metrics.Widget { featureState: bar.metricsState }
-    Battery.Widget { featureState: bar.batteryState }
+    Battery.Widget { id: batteryWidget; featureState: bar.batteryState; popupHostWindow: bar }
   }
 
   Row {
@@ -84,17 +85,68 @@ PanelWindow {
     anchors.verticalCenter: parent.verticalCenter
     spacing: 20
     Audio.Widget { featureState: bar.audioState }
-    Microphone.Widget { featureState: bar.microphoneState; popupHostWindow: bar }
-    Idle.Widget { featureState: bar.idleState }
-    Transcription.Widget { featureState: bar.transcriptionState }
-    Dictation.Widget { id: dictationWidget; featureState: bar.dictationState; popupHostWindow: bar }
     Network.NetworkWidget {
       id: networkWidget
       networkState: bar.networkState
       popupHostWindow: bar
     }
-    Bluetooth.Widget { featureState: bar.bluetoothState }
-    Vanta.Widget { featureState: bar.vantaState }
+    Shared.Badge {
+      id: controlsButton
+      icon: "\uf013"
+      HoverHandler {
+        id: gearHover
+        onHoveredChanged: {
+          if (hovered) { closeTimer.stop(); controlsPopup.visible = true }
+          else closeTimer.restart()
+        }
+      }
+      Timer {
+        id: closeTimer
+        interval: 400
+        onTriggered: if (!gearHover.hovered && !panelHover.hovered && !microphoneWidget.popupVisible && !dictationWidget.focusRequired) controlsPopup.visible = false
+      }
+      Connections {
+        target: microphoneWidget
+        function onPopupVisibleChanged() { if (!microphoneWidget.popupVisible) closeTimer.restart() }
+      }
+      Connections {
+        target: dictationWidget
+        function onFocusRequiredChanged() { if (!dictationWidget.focusRequired) closeTimer.restart() }
+      }
+      PopupWindow {
+        id: controlsPopup
+        anchor.item: controlsButton
+        anchor.rect.x: controlsButton.width / 2
+        anchor.rect.y: controlsButton.height + 8
+        anchor.edges: Edges.Top
+        anchor.gravity: Edges.Bottom
+        anchor.adjustment: PopupAdjustment.SlideX | PopupAdjustment.FlipY
+        implicitWidth: 220
+        implicitHeight: controls.implicitHeight + 24
+        color: "transparent"
+        Rectangle {
+          anchors.fill: parent
+          radius: 12
+          color: Shared.Theme.block
+          HoverHandler {
+            id: panelHover
+            onHoveredChanged: if (hovered) closeTimer.stop(); else closeTimer.restart()
+          }
+          border.color: Shared.Theme.hover
+          Column {
+            id: controls
+            anchors { left: parent.left; top: parent.top; margins: 12 }
+            spacing: 4
+            Microphone.Widget { id: microphoneWidget; featureState: bar.microphoneState; popupHostWindow: controlsPopup }
+            Idle.Widget { featureState: bar.idleState }
+            Transcription.Widget { featureState: bar.transcriptionState }
+            Dictation.Widget { id: dictationWidget; featureState: bar.dictationState; popupHostWindow: controlsPopup }
+            Bluetooth.Widget { featureState: bar.bluetoothState }
+            Vanta.Widget { featureState: bar.vantaState }
+          }
+        }
+      }
+    }
     Clock.Widget { featureState: bar.clockState }
     Lock.Widget { featureState: bar.lockState }
   }

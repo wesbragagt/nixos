@@ -4,10 +4,10 @@ theme:
   dark: titanium
 defaultThinkingLevel: low
 modelRoles:
-
   web: web/exa
   advisor: ccflare/gpt-6.1-sol
   smol: ccflare/claude-sonnet-5-5:medium
+  default: ccflare/gpt-6.1-terra
 statusLine:
   preset: custom
   rightSegments:
@@ -33,7 +33,7 @@ read:
   renderMarkdown: true
 display:
   hideToolActivity: false
-hideThinkingBlock: true
+hideThinkingBlock: false
 tools:
   artifactSpillThreshold: 20
   artifactHeadBytes: 0

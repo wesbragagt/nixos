@@ -5,6 +5,18 @@ render offloading. No PRIME bus IDs or global NVIDIA offload variables are set.
 The shared graphics module enables both 64-bit and 32-bit graphics support.
 The desktop uses this repository's Hyprland configuration.
 
+Idle activity locks the session after five minutes and turns off displays after
+five and a half minutes. It does not suspend the laptop; closing the lid still
+suspends it unless docked.
+
+With the LG connected through an AMD display output, it mirrors the laptop
+screen while the lid is open. Closing the lid moves the workspaces to the LG
+and keeps the active workspace visible. This does not change suspend wake sources.
+
+Set the laptop and mirrored desktop scale in `home/hyprland/monitors.conf`.
+Run `hyprctl reload` and `kanshictl switch docked-lg` after editing while docked
+with the lid open. Scale edits do not need a rebuild.
+
 The shared Hyprland configuration enables touchpad suppression while typing and
 keeps tap-to-click available. A libinput quirk pairs keyd's virtual keyboard
 with the touchpad. Key repeat starts after 400 ms; this does not fix physical
@@ -75,3 +87,18 @@ Verify the normal desktop renderer is AMD and the offloaded commands report
 NVIDIA. Without NixOS PRIME configuration, GPU selection still needs verification
 on the actual hardware, particularly for Wayland applications and external
 displays. The GLX check exercises Xwayland in a Wayland session.
+
+The desktop session uses Mesa for EGL so vendor discovery does not open the
+NVIDIA GPU during Hyprland startup. For an app that explicitly needs NVIDIA
+EGL, launch it with `env -u __EGL_VENDOR_LIBRARY_FILENAMES` and its usual
+offload settings. The GLX offload command above does not need this override.
+
+To check battery idle after a fresh login, unplug AC and run this before
+`nvidia-smi` or the offload checks, which can wake the GPU:
+
+```bash
+cat /sys/bus/pci/devices/0000:c1:00.0/power/runtime_status
+```
+
+`suspended` means the NVIDIA GPU has entered runtime suspend. If it stays
+`active`, the Mesa setting alone did not resolve the idle drain.

@@ -175,12 +175,18 @@ Check the active policy with `sudo tlp-stat -s -p` and warnings with
 Home Manager installs Quickshell and starts `quickshell.service` with the Hyprland session. `~/.config/quickshell` uses `mkOutOfStoreSymlink` to point at `home/quickshell/config` in the working tree. Root `shell.qml` owns one shared State per feature outside `Variants` and creates `layouts/Bar.qml` per physical screen. The layout handles only window geometry, placement, dependency forwarding, and local popup focus; monitor removal/recreation does not reset shared data or duplicate collectors.
 
 The bar includes launcher, workspaces, CPU/memory/disk usage, audio controls, idle control, host-enabled transcription, Wi-Fi settings, Bluetooth status, battery, clock, and session locking. Idle control shares `idle-control` with Super+Shift+I. Hover over the battery for approximate time remaining while discharging or time until full while charging. Estimates refresh every 30 seconds and require a nonzero power/current reading. The design does not include media, notification, or system tray widgets.
+Audio and network appear immediately left of the gear. Hover over the gear to open the microphone, idle, transcription, dictation, Bluetooth, and Vanta controls.
+
 
 The clock displays the abbreviated date and 12-hour time, such as `Nov 12 · 11:23am`.
 
 When the bar contents exceed the screen width, scroll over the bar or swipe horizontally to reach the remaining controls. Workspace buttons stay separate from the status controls.
 
 The battery badge sits immediately after disk usage on the left side of the bar.
+Click it to open Power and see the charge level, estimated time, and battery watts.
+On laptops with firmware power profiles, the panel can select a profile using the
+existing passwordless sudo policy. This changes only the firmware profile. TLP
+still manages CPU and device settings and can reset the profile when power changes.
 
 Edit feature presentation and interactions in `features/<feature>/Widget.qml` and data/actions in `State.qml` (network uses `NetworkWidget.qml`, `NetworkState.qml`, and feature-local `NetworkPanel.qml`). Data flows Layout <- Widget <- State <- Process; actions go through State. Network connection/scan data is shared, while popup visibility, selection, password, reveal, and focus are local to each monitor. Credentials use stdin only and clear on send/close/cancel. `shared/Theme.qml` owns colors/fonts; `shared/Badge.qml`, `Label.qml`, and `CommandRunner.qml` supply reusable visuals and independent command runners.
 

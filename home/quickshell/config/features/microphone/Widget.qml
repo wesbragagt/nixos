@@ -9,6 +9,7 @@ Shared.Badge {
   id: widget
   required property var featureState
   required property var popupHostWindow
+  readonly property bool popupVisible: popup.visible
   icon: "\uf130"
   value: featureState.status !== "running" ? "error" : featureState.enabled ? "clean" : "raw"
   accent: featureState.status !== "running" ? Shared.Theme.pink : featureState.enabled ? Shared.Theme.green : Shared.Theme.muted
