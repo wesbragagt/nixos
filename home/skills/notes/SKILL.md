@@ -18,7 +18,7 @@ Do not create, update, or embed an index unless requested. If QMD is unavailable
 
 ## Write notes
 
-Writing requires a request to save, create, or modify notes; a question about notes alone does not authorize edits. Inspect nearby notes to preserve the vault's folder structure, frontmatter, tags, links, and naming conventions. Prefer updating a relevant existing note over creating a duplicate. Make focused changes and preserve unrelated content. Resolve all write destinations beneath `$W_NOTES`; do not modify Obsidian internals or P2P sync metadata.
+Writing requires a request to save, create, or modify notes; a question about notes alone does not authorize edits. Inspect nearby notes to preserve the vault's folder structure, frontmatter, tags, links, and naming conventions. Prefer updating a relevant existing note over creating a duplicate. Make focused changes and preserve unrelated content. Resolve all write destinations beneath `$W_NOTES`; do not modify app internals or P2P sync metadata.
 
 Report what was found or changed, with links to the affected notes. Do not expose unrelated private content.
 
