@@ -1,7 +1,7 @@
 ---
 name: grilldebug
 disable-model-invocation: true
-description: Relentlessly interrogate a bug until its root cause is cornered — grillme-style, but for debugging. Explore the code, drive a one-question-at-a-time interview in plan mode down each branch of the failure tree, then run a complete systematic diagnosis yourself. Use when the user wants to be grilled toward a root cause, mentions "grilldebug", or has a stubborn bug that needs methodical RCA rather than a guess.
+description: Relentlessly interrogate a bug until its root cause is cornered — grillme-style, but for debugging. Explore the code, drive a one-question-at-a-time interview down each branch of the failure tree, then run a complete systematic diagnosis yourself. Use when the user wants to be grilled toward a root cause, mentions "grilldebug", or has a stubborn bug that needs methodical RCA rather than a guess.
 argument-hint: "<problem description>"
 ---
 
@@ -26,9 +26,9 @@ Before asking anything, arrive informed. Do lightweight exploration so your ques
 
 **If a question can be answered by exploring the codebase, explore instead of asking.** The user's time is for what only they know: environment, timing, what changed, what they observed.
 
-## Step 2: Grill in plan mode — one branch at a time
+## Step 2: Grill — one branch at a time
 
-Enter plan mode. Then interrogate the bug **relentlessly, one question at a time**, walking down each branch of the failure tree and resolving dependencies between answers as you go. This is an interview, not a questionnaire — each question is chosen based on the previous answer.
+Stay read-only: do not edit files or run commands that change state. Interrogate the bug **relentlessly, one question at a time**, walking down each branch of the failure tree and resolving dependencies between answers as you go. This is an interview, not a questionnaire — each question is chosen based on the previous answer.
 
 Ask pointed prose questions (not multiple-choice menus). Drive toward these until each is nailed down or explicitly ruled out:
 
@@ -43,7 +43,7 @@ Keep going until you can commit to a single best-supported hypothesis, or until 
 
 ## Step 3: Run the diagnosis yourself
 
-Exit plan mode, then investigate directly as the main agent — do **not** spawn a subagent. Do not write any code yet; produce analysis and recommendations only. Work these phases in order:
+Investigate directly as the main agent — do **not** spawn a subagent. Do not write any code yet; produce analysis and recommendations only. Work these phases in order:
 
 ### Phase 1: Root Cause Investigation
 - Re-read the full error and stack trace carefully
