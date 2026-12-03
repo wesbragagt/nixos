@@ -4,6 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    claude-desktop.url = "github:danielbodart/claude-desktop";
     home-manager = {
       url = "github:nix-community/home-manager/release-25.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -82,6 +83,7 @@
         name: builtins.any (line: line == "  ${name}: false") (lib.splitString "\n" featureConfig);
       defaultFeatures = {
         claude-code = false;
+        claude-desktop = false;
         omp = false;
         gaming = false;
         ffmpeg = false;
@@ -163,6 +165,7 @@
           modules = [
             (./hosts + "/${name}")
             inputs.sops-nix.nixosModules.sops
+            inputs.claude-desktop.nixosModules.default
             home-manager.nixosModules.home-manager
             (homeManagerModule {
               inherit resolvedHostProfile;

@@ -56,6 +56,12 @@ in
     ./modules/onepassword.nix
   ];
 
+  programs.claude-desktop = lib.mkIf (!isHeadless && ((hostProfile.features or { }).claude-desktop or false)) {
+    enable = true;
+    cowork.enable = true;
+    cowork.users = [ "wesbragagt" ];
+  };
+
   networking.networkmanager.enable = true;
   time.timeZone = "America/Chicago";
 

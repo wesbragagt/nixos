@@ -26,6 +26,7 @@ Set a feature to `false`, or remove the line, to disable it.
 ## Available features
 
 - `claude-code` enables the Claude Code Home Manager module.
+- `claude-desktop` installs Anthropic's Linux desktop app and enables Cowork on desktop NixOS hosts. Cowork needs hardware virtualization and a paid Claude plan. Log out and back in after enabling it to join the `kvm` group.
 - `omp` enables the Open Model Platform (OMP) Home Manager module.
 - `gaming` installs Lutris on desktop hosts (skipped on headless hosts).
 - `syngo` installs Syngo from GitHub on Linux, initializes a device identity, registers `~/p2p` as folder `p2p`, and starts a systemd user service bound to `tailscale0`.
