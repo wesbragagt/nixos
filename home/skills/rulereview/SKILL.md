@@ -1,5 +1,6 @@
 ---
 name: rulereview
+disable-model-invocation: true
 description: Adversarially review changes against the personal rules in ~/.claude/rules (coding, architecture, refactoring, commit, communication, dispatch). Each candidate violation is prosecuted, then defended, and only survivors are reported. Use when the user asks to check work against their rules, run a rule review, or invokes /rulereview.
 argument-hint: "[optional target: diff (default), branch, PR number, or file paths]"
 ---

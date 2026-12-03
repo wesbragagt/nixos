@@ -228,9 +228,6 @@ step. This cleans up the worktree, tmux window, and branch.
 Use `/worktree` to spin off tasks into parallel worktree agents. The
 agent writes a prompt file and runs `workmux add -b -P <file>`.
 
-For full lifecycle orchestration (spawn, monitor, merge), use
-`/coordinator`.
-
 ### Cross-project worktree creation
 
 `workmux add` creates a worktree in the current working repository. Set the
@@ -262,5 +259,4 @@ other projects by path and let the agent explore on its own.
 - **`/merge`**: commit, rebase, and merge the current branch
 - **`/rebase`**: rebase with smart conflict resolution
 - **`/worktree`**: delegate tasks to parallel worktree agents
-- **`/coordinator`**: orchestrate multiple agents (spawn, monitor, merge)
 - **`/open-pr`**: write PR description and open in browser

@@ -1,5 +1,6 @@
 ---
 name: grilldebug
+disable-model-invocation: true
 description: Relentlessly interrogate a bug until its root cause is cornered — grillme-style, but for debugging. Explore the code, drive a one-question-at-a-time interview in plan mode down each branch of the failure tree, then run a complete systematic diagnosis yourself. Use when the user wants to be grilled toward a root cause, mentions "grilldebug", or has a stubborn bug that needs methodical RCA rather than a guess.
 argument-hint: "<problem description>"
 ---

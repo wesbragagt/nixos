@@ -1,5 +1,6 @@
 ---
 name: writer-check
+disable-model-invocation: true
 description: Check that the active agent harness can launch easy-writer, moderate-writer, and hard-writer. Use when asked to verify writer-role availability.
 ---
 

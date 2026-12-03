@@ -1,5 +1,6 @@
 ---
 name: markdown-review
+disable-model-invocation: true
 description: Open local Markdown files for the user to review in a centered tmux Glow popup. Use when the user asks to review, read, inspect, or edit Markdown documents in the terminal.
 argument-hint: "[path-to-markdown-file ...]"
 ---

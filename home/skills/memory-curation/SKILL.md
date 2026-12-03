@@ -1,5 +1,6 @@
 ---
 name: memory-curation
+disable-model-invocation: true
 description: Curate the long-term memory journal in notes-live-sync into PARA Markdown. Use for scheduled reflection, journal consolidation, or maintenance of managed memory and its CONTEXT.md navigation.
 ---
 

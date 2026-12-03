@@ -1,5 +1,6 @@
 ---
 name: adreview
+disable-model-invocation: true
 description: Run an adversarial review dialogue with the sibling agent in the same workmux session. Claude uses OMP; OMP uses Claude Code. Use when the user requests an adversarial review or invokes /adreview.
 argument-hint: "[optional review target, question, files, branch, or diff] [--reviewer=claude|omp]"
 ---

@@ -1,5 +1,6 @@
 ---
 name: wgoal
+disable-model-invocation: true
 description: Run a tasks.yaml in a loop until `wtask verify` reports every task done, a round cap is hit, a task is blocked, or a retry repeats the same failure. By default each task goes to subagents through /code. With -s or --session the current session implements every task itself. Use when the user types /wgoal or wants /code to keep going after a verifier FAIL or PARTIAL.
 argument-hint: <path-to-tasks-yaml> [-s|--session] [--max-rounds N]
 ---
