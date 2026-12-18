@@ -107,6 +107,18 @@ in
     Keywords=emoji;emoticon;smiley;
   '';
 
+  xdg.dataFile."applications/colorpicker.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=ColorPicker
+    Comment=Inspect a color from the screen
+    Exec=quickshell ipc --path ${config.xdg.configHome}/quickshell call colorpicker pick
+    Icon=applications-graphics
+    Terminal=false
+    Categories=Utility;Graphics;
+    Keywords=color;colour;hex;rgb;hsl;
+  '';
+
   xdg.configFile = {
     "foot/foot.ini".source = config.lib.file.mkOutOfStoreSymlink footConfig;
     "rofi/colors".source = config.lib.file.mkOutOfStoreSymlink rofiColorsDir;

@@ -35,6 +35,7 @@ ShellRoot {
   Vanta.State { id: vanta }
   WalkingPad.State { id: walkingPad }
   Layouts.Questions { featureState: questions }
+  Layouts.ColorPicker {}
 
   Variants {
     model: Quickshell.screens

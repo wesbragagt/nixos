@@ -20,6 +20,7 @@
     bluez
     wireplumber
     pavucontrol
+    hyprpicker
   ];
 
   xdg.configFile."quickshell".source =
@@ -29,6 +30,7 @@
     Unit.PartOf = [ "hyprland-session.target" ];
     Service = {
       Environment = [
+        "COLORPICKER_BIN=${pkgs.hyprpicker}/bin/hyprpicker"
         "QUICKSHELL_TRANSCRIBE=${if hostProfile.features.transcribe or false then "1" else "0"}"
         "QUICKSHELL_DICTATE=${if hostProfile.features.dictate or false then "1" else "0"}"
         "LC_ALL=C.UTF-8"

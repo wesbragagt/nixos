@@ -76,6 +76,8 @@ rebuild
 
 Search for `Emoji Picker` in the application launcher, then select an emoji to copy it to the clipboard.
 
+Search for `ColorPicker` in the application launcher, then use the magnifying lens to click a pixel on any page or program. The panel shows its hex, RGB, and HSL values. Press Escape to cancel. Use `Pick screen color` to select another pixel.
+
 ### System generation retention
 
 `common.nix` keeps at most 7 NixOS system generations after each weekly
