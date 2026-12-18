@@ -33,7 +33,7 @@ read:
   renderMarkdown: true
 display:
   hideToolActivity: false
-hideThinkingBlock: false
+hideThinkingBlock: true
 tools:
   artifactSpillThreshold: 20
   artifactHeadBytes: 0

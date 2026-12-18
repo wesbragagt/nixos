@@ -175,6 +175,8 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     windowrulev2 = opacity 0.7 0.7, class:^(waypaper)$
     windowrulev2 = float, class:^(bookmark-editor)$
     windowrulev2 = center, class:^(bookmark-editor)$
+    windowrulev2 = float, class:^(Rofi)$
+    windowrulev2 = center, class:^(Rofi)$
   '';
   reloadHyprland = ''
     (
@@ -270,7 +272,7 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
   lgMonitor = "LG Electronics LG ULTRAGEAR 411MXXQ3K634";
   lgMode = "2560x1440@164.96";
   hyprctl = "${config.wayland.windowManager.hyprland.finalPackage}/bin/hyprctl";
-  lgMirror = target: ''${hyprctl} keyword monitor "desc:${lgMonitor},${lgMode},2560x0,1,mirror,${target}"'';
+  lgUnmirror = ''${hyprctl} keyword monitor "desc:${lgMonitor},${lgMode},0x-1440,1,mirror,none"'';
   closeDockedLid = pkgs.writeShellScript "close-docked-lid" ''
     set -e
     monitors=$(${hyprctl} -j monitors all)
@@ -278,7 +280,7 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     workspace=$(${pkgs.jq}/bin/jq -r '.[] | select(.name == "eDP-1" and (.disabled | not)) | .activeWorkspace | if .id > 0 then .id else "name:" + .name end' <<< "$monitors")
 
     # Unmirror first so Hyprland has an independent output to move the workspaces to.
-    ${lgMirror "none"}
+    ${lgUnmirror}
     ${kanshictl} switch docked-lg-lid-closed
     if [[ -n "$workspace" ]]; then
       ${hyprctl} dispatch focusworkspaceoncurrentmonitor "$workspace"
@@ -349,7 +351,7 @@ in
             criteria = lgMonitor;
             mode = "${lgMode}Hz";
             scale = 1.0;
-            position = "2560,0";
+            position = "0,-1440";
           }
           {
             criteria = "eDP-1";
@@ -357,7 +359,7 @@ in
             position = "0,0";
           }
         ];
-        profile.exec = [ ''${lgMirror "eDP-1"} && ${restartBar}'' ];
+        profile.exec = [ ''if grep -qs closed /proc/acpi/button/lid/*/state; then ${closeDockedLid}; else ${lgUnmirror} && ${restartBar}; fi'' ];
       }
       {
         # Listed after docked-lg so hotplug picks the open-lid layout; only the lid binds select it.

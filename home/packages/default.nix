@@ -210,6 +210,8 @@ in
       bitwarden-desktop
 
       # desktop / ui
+      google-chrome
+      firefox
       gtk3
       nwg-dock-hyprland
       rofi-calc

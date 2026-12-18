@@ -16,6 +16,14 @@ Operational checklist for this repo.
    - Home Manager build only when specifically needed: `nix build .#homeConfigurations.wesbragagt.activationPackage`
 4. If it fails, scroll to the **last `error:`** line first.
 
+## Unverified work
+
+- Track assumptions and unfinished verification while working. Do not present them as facts or completed work.
+- Verify assumptions using available repository evidence, documentation, or an appropriate runtime check. Return to the affected work after each check and correct it if the evidence disagrees.
+- Do not stop after identifying a check or ask the user to prompt again. Run available checks in the same task, wait for their results, and return to fix or finish the affected work without further prompting.
+- Before reporting completion, revisit every unverified item and run the relevant checks. Report the checks and their results.
+- If verification is blocked, finish all work that does not depend on it. Report the exact unverified item, what was tried, and the missing prerequisite. Do not claim it is complete.
+
 ## High-value reminders
 
 - **Flake only sees git-tracked/staged content**. Untracked edits are invisible.

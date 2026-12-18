@@ -91,6 +91,22 @@ in
     Keywords=calc;calculator;math;
   '';
 
+  xdg.dataFile."applications/emoji-picker.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Emoji Picker
+    Comment=Search for an emoji and copy it to the clipboard
+    Exec=${pkgs.writeShellScript "emoji-picker" ''
+      export ROFI_PLUGIN_PATH=${pkgs.rofi-emoji}/lib/rofi
+      export XDG_DATA_DIRS=${pkgs.rofi-emoji}/share:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+      exec ${pkgs.rofi}/bin/rofi -show emoji -modi emoji -display-emoji Emoji -p Emoji -emoji-mode copy
+    ''}
+    Icon=face-smile
+    Terminal=false
+    Categories=Utility;
+    Keywords=emoji;emoticon;smiley;
+  '';
+
   xdg.configFile = {
     "foot/foot.ini".source = config.lib.file.mkOutOfStoreSymlink footConfig;
     "rofi/colors".source = config.lib.file.mkOutOfStoreSymlink rofiColorsDir;

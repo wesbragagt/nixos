@@ -9,13 +9,21 @@ Idle activity locks the session after five minutes and turns off displays after
 five and a half minutes. It does not suspend the laptop; closing the lid still
 suspends it unless docked.
 
-With the LG connected through an AMD display output, it mirrors the laptop
-screen while the lid is open. Closing the lid moves the workspaces to the LG
-and keeps the active workspace visible. This does not change suspend wake sources.
+With the LG connected through an AMD display output, it extends the desktop
+above the laptop screen while the lid is open. Drag windows between the two
+displays. Hyprland assigns a separate workspace to each display.
+Closing the lid moves the laptop workspaces to the LG and keeps the active
+workspace visible. This does not change suspend wake sources.
+If the open-lid dock profile is selected while the lid is closed, it switches
+back to the closed-lid profile.
 
-Set the laptop and mirrored desktop scale in `home/hyprland/monitors.conf`.
+Set the laptop scale in `home/hyprland/monitors.conf`.
 Run `hyprctl reload` and `kanshictl switch docked-lg` after editing while docked
 with the lid open. Scale edits do not need a rebuild.
+
+The application launcher uses XWayland so it can open when Hyprland does not
+advertise active outputs to new Wayland clients after display changes. Hyprland
+centers its window on the active display.
 
 The shared Hyprland configuration enables touchpad suppression while typing and
 keeps tap-to-click available. A libinput quirk pairs keyd's virtual keyboard

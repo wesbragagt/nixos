@@ -26,3 +26,6 @@ config_file = "writer-configs/moderate-writer.toml"
 [agents.hard-writer]
 description = "Interacting invariants, concurrency, architecture and partial failures."
 config_file = "writer-configs/hard-writer.toml"
+
+[features]
+hooks = true

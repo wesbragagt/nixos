@@ -15,6 +15,7 @@ import "features/clock" as Clock
 import "features/lock" as Lock
 import "features/questions" as Questions
 import "features/vanta" as Vanta
+import "features/walking-pad" as WalkingPad
 
 ShellRoot {
   Launcher.State { id: launcher }
@@ -32,6 +33,7 @@ ShellRoot {
   Lock.State { id: lock }
   Questions.State { id: questions }
   Vanta.State { id: vanta }
+  WalkingPad.State { id: walkingPad }
   Layouts.Questions { featureState: questions }
 
   Variants {
@@ -54,6 +56,7 @@ ShellRoot {
       clockState: clock
       lockState: lock
       vantaState: vanta
+      walkingPadState: walkingPad
     }
   }
 }

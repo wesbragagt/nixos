@@ -46,6 +46,14 @@ For multi-step work, state a short plan with a check for each step.
 Comments explain why, not what. Keep them to 1 to 3 lines. Write one only when it adds context the code cannot show, such as a business rule or an external constraint.
 </rule>
 
+<rule name="reviews">
+  - Review work done using the `verifier` with the label "🔍".
+  - Never assume that the work implemented is complete or correct before verification.
+  - Use 3 rounds of verification for hard implementations.
+  - Use 2 rounds of verification for moderate.
+  - Use 1 round of verification for easy.
+</rule>
+
 </coding>
 
 <communication>

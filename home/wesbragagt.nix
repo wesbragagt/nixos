@@ -41,6 +41,7 @@ let
       ./wallpaper
       ./zen
       ./swaync.nix
+      ./walking-pad
       inputs.zen-browser.homeModules.beta
     ]
     ++ lib.optionals (!isHeadless && transcribeEnabled) [ ./transcribe ]

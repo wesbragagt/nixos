@@ -74,6 +74,8 @@ git add -A   # flake reads from the git tree; untracked files are invisible
 rebuild
 ```
 
+Search for `Emoji Picker` in the application launcher, then select an emoji to copy it to the clipboard.
+
 ### System generation retention
 
 `common.nix` keeps at most 7 NixOS system generations after each weekly
@@ -178,7 +180,7 @@ Check the active policy with `sudo tlp-stat -s -p` and warnings with
 Home Manager installs Quickshell and starts `quickshell.service` with the Hyprland session. `~/.config/quickshell` uses `mkOutOfStoreSymlink` to point at `home/quickshell/config` in the working tree. Root `shell.qml` owns one shared State per feature outside `Variants` and creates `layouts/Bar.qml` per physical screen. The layout handles only window geometry, placement, dependency forwarding, and local popup focus; monitor removal/recreation does not reset shared data or duplicate collectors.
 
 The bar includes launcher, workspaces, CPU/memory/disk usage, audio controls, idle control, host-enabled transcription, Wi-Fi settings, Bluetooth status, battery, clock, and session locking. Idle control shares `idle-control` with Super+Shift+I. Hover over the battery for approximate time remaining while discharging or time until full while charging. Estimates refresh every 30 seconds and require a nonzero power/current reading. The design does not include media, notification, or system tray widgets.
-Audio and network appear immediately left of the gear. Hover over the gear to open the microphone, idle, transcription, dictation, Bluetooth, and Vanta controls.
+Idle, audio, and network appear immediately left of the gear. Click idle to toggle between idle timers and keeping the computer awake. Hover over the gear to open the microphone, transcription, dictation, Bluetooth, and Vanta controls.
 
 
 The clock displays the abbreviated date and 12-hour time, such as `Nov 12 · 11:23am`.

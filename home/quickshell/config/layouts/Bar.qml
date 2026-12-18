@@ -16,6 +16,7 @@ import "../features/battery" as Battery
 import "../features/clock" as Clock
 import "../features/lock" as Lock
 import "../features/vanta" as Vanta
+import "../features/walking-pad" as WalkingPad
 
 PanelWindow {
   id: bar
@@ -33,8 +34,9 @@ PanelWindow {
   required property var clockState
   required property var lockState
   required property var vantaState
+  required property var walkingPadState
 
-  WlrLayershell.keyboardFocus: (batteryWidget.focusRequired || networkWidget.focusRequired || dictationWidget.focusRequired) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: (batteryWidget.focusRequired || networkWidget.focusRequired || dictationWidget.focusRequired || walkingPadWidget.focusRequired) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
   anchors { top: true; left: true; right: true }
   implicitHeight: 32
   color: "transparent"
@@ -84,7 +86,9 @@ PanelWindow {
     anchors.rightMargin: 14
     anchors.verticalCenter: parent.verticalCenter
     spacing: 20
+    Idle.Widget { featureState: bar.idleState }
     Audio.Widget { featureState: bar.audioState }
+    WalkingPad.Widget { id: walkingPadWidget; featureState: bar.walkingPadState; popupHostWindow: bar }
     Network.NetworkWidget {
       id: networkWidget
       networkState: bar.networkState
@@ -138,7 +142,6 @@ PanelWindow {
             anchors { left: parent.left; top: parent.top; margins: 12 }
             spacing: 4
             Microphone.Widget { id: microphoneWidget; featureState: bar.microphoneState; popupHostWindow: controlsPopup }
-            Idle.Widget { featureState: bar.idleState }
             Transcription.Widget { featureState: bar.transcriptionState }
             Dictation.Widget { id: dictationWidget; featureState: bar.dictationState; popupHostWindow: controlsPopup }
             Bluetooth.Widget { featureState: bar.bluetoothState }
