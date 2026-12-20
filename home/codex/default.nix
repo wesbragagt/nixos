@@ -1,5 +1,7 @@
 { lib, config, pkgs, repoRoot, ... }:
 let
+  verifierPrompt = lib.concatStringsSep "---\n" (lib.drop 2
+    (lib.splitString "---\n" (builtins.readFile ../claude/config/agents/verifier.md)));
   mkSkillLinks = import ../lib/mk-skill-links.nix { inherit lib; };
 in
 {
@@ -20,6 +22,9 @@ in
       config.lib.file.mkOutOfStoreSymlink "${repoRoot}/home/codex/config.toml";
     ".codex/AGENTS.md".source =
       config.lib.file.mkOutOfStoreSymlink "${repoRoot}/home/agents/AGENTS.md";
+    ".codex/verifier-config".source = pkgs.writeTextDir "verifier.toml" ''
+      developer_instructions = ${builtins.toJSON verifierPrompt}
+    '';
   } // mkSkillLinks {
     inherit (config.lib.file) mkOutOfStoreSymlink;
     skillsRoot = "${repoRoot}/home/skills";

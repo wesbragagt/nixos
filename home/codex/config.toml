@@ -27,5 +27,9 @@ config_file = "writer-configs/moderate-writer.toml"
 description = "Interacting invariants, concurrency, architecture and partial failures."
 config_file = "writer-configs/hard-writer.toml"
 
+[agents.verifier]
+description = "Verify completed work against its stated requirements and report evidence-backed results."
+config_file = "verifier-config/verifier.toml"
+
 [features]
 hooks = true
