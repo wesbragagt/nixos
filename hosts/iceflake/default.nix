@@ -20,6 +20,8 @@ in
 
   networking.hostName = "iceflake";
 
+  networking.networkmanager.settings.connection."wifi.wake-on-wlan" = 8;
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -33,6 +35,7 @@ in
 
   # Match the driver rather than a PCI address or an unstable card number.
   services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="pci", DRIVERS=="mt7925e", ATTR{power/wakeup}="enabled"
     SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{DEVTYPE}=="drm_minor", DRIVERS=="amdgpu", SYMLINK+="dri/amd-integrated"
   '';
 
