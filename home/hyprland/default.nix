@@ -177,6 +177,7 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     windowrulev2 = center, class:^(bookmark-editor)$
     windowrulev2 = float, class:^(Rofi)$
     windowrulev2 = center, class:^(Rofi)$
+    windowrulev2 = tile, class:^(steam_app_default)$, title:^(Battle[.]net)$
   '';
   reloadHyprland = ''
     (
@@ -418,6 +419,8 @@ in
       ];
     };
   };
+
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
   wayland.windowManager.hyprland = {
     enable = true;

@@ -35,6 +35,13 @@ in
     Type=Application
     Name=Chromium (last focused profile)
     Exec=${pkgs.writeShellScript "chromium-open-focused" ''
+      if [ -d /run/pressure-vessel ]; then
+        unset LD_LIBRARY_PATH LD_PRELOAD
+        for url in "$@"; do
+          ${pkgs.systemd}/bin/busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.OpenURI OpenURI 'ssa{sv}' "" "$url" 0 || exit $?
+        done
+        exit 0
+      fi
       export HYPRCTL=${pkgs.hyprland}/bin/hyprctl
       export CHROMIUM=${chromium}/bin/chromium
       exec ${pkgs.python3}/bin/python ${./open-focused.py} "$@"
