@@ -48,7 +48,7 @@ git clone https://github.com/wesbragagt/nixos-config ~/nixos-config
 sudo nixos-rebuild switch --flake ~/nixos-config#$HOST
 ```
 
-After the first switch, `home-manager` activates automatically (it's wired in as a NixOS module). Clone this repo to `~/nixos-config` before first graphical use; Quickshell, Neovim, and rofi use out-of-store links into that working tree for live iteration. Add your SSH public key to `users.users.<you>.openssh.authorizedKeys.keys` in `common.nix` (or per-host) before the next push so passwordless SSH from your other machines works.
+After the first switch, `home-manager` activates automatically (it's wired in as a NixOS module). Clone this repo to `~/nixos-config` before first graphical use; Quickshell and Neovim use out-of-store links into that working tree for live iteration. Add your SSH public key to `users.users.<you>.openssh.authorizedKeys.keys` in `common.nix` (or per-host) before the next push so passwordless SSH from your other machines works.
 
 ## Layout
 
@@ -62,8 +62,7 @@ hosts/
   nixos-hp/
     default.nix            # host-specific (hostname, boot, hardware import)
     hardware-configuration.nix
-rofi/                      # rasi themes wired via xdg.configFile
-scripts/                   # rofi-freq frequency-sorted launcher
+scripts/                   # desktop and repository helper commands
 ```
 
 ## Apply on an existing NixOS box
@@ -77,6 +76,22 @@ rebuild
 Search for `Emoji Picker` in the application launcher, then select an emoji to copy it to the clipboard.
 
 Search for `ColorPicker` in the application launcher, then use the magnifying lens to click a pixel on any page or program. The panel shows its hex, RGB, and HSL values. Press Escape to cancel. Use `Pick screen color` to select another pixel.
+
+### Custom launcher apps
+
+Create a file such as `~/.local/share/applications/my-notes.desktop` with your app's name, icon, and command.
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=My Notes
+Icon=accessories-text-editor
+Exec=foot -e nvim
+```
+
+`Icon` accepts an icon theme name or an absolute path to a PNG or SVG file. `Exec` accepts an executable and its arguments. Press Super+Space to find the new entry. Changes appear the next time you open the app launcher. Keep the filename stable to retain its launch count.
+
+To manage the same entry with Home Manager, set `xdg.dataFile."applications/my-notes.desktop".text` in `home/apps/default.nix` to the desktop entry above, then stage the change and run `rebuild`.
 
 ### System generation retention
 
@@ -153,7 +168,7 @@ Home Manager generates `~/.config/kitty/kitty.conf` from `home/apps/kitty.conf`.
 Edit that file and run `rebuild`; Home Manager sends Kitty `SIGUSR1` when the
 generated config changes, reloading supported settings in running windows.
 Launch `kitty`, select Kitty in the app launcher, or press `Super+T`.
-Foot remains available and is the terminal used by rofi.
+Click the Quickshell bar icon to open Foot.
 `common.nix` installs `kitty.terminfo` system-wide so login shells can resolve
 `TERM=xterm-kitty` before Home Manager session initialization. Apply with
 `rebuild`, then open a new shell; do not change Kitty's `TERM` to hide lookup errors.
@@ -195,9 +210,11 @@ On laptops with firmware power profiles, the panel can select a profile using th
 existing passwordless sudo policy. This changes only the firmware profile. TLP
 still manages CPU and device settings and can reset the profile when power changes.
 
+With both the laptop panel and the docked LG active, Super+1 through Super+9 and the workspace buttons switch both screens together. Super+Shift+number moves the focused window to that desktop on its current screen and then switches both screens. With the lid closed or the laptop undocked, the numbered shortcuts switch only the active screen and the bar shows native workspaces.
+
 Edit feature presentation and interactions in `features/<feature>/Widget.qml` and data/actions in `State.qml` (network uses `NetworkWidget.qml`, `NetworkState.qml`, and feature-local `NetworkPanel.qml`). Data flows Layout <- Widget <- State <- Process; actions go through State. Network connection/scan data is shared, while popup visibility, selection, password, reveal, and focus are local to each monitor. Credentials use stdin only and clear on send/close/cancel. `shared/Theme.qml` owns colors/fonts; `shared/Badge.qml`, `Label.qml`, and `CommandRunner.qml` supply reusable visuals and independent command runners.
 
-Hover over CPU, memory, or disk badges for details: CPU model/count/usage/load, memory used/available/total, and root filesystem capacity. Each polling State owns its two-second timer and `refresh()`; the shared network scan runs every ten seconds while any popup is open. All bars display all workspaces and global focus. State survives monitor-widget recreation but a full QML reload reconstructs it.
+Hover over CPU, memory, or disk badges for details: CPU model/count/usage/load, memory used/available/total, and root filesystem capacity. Each polling State owns its two-second timer and `refresh()`; the shared network scan runs every ten seconds while any popup is open. Both bars highlight the same focused desktop in paired mode. Outside paired mode, bars show all native workspaces and global focus. State survives monitor-widget recreation but a full QML reload reconstructs it.
 
 Run `home/quickshell/config/tests/run` from the repository root for all isolated offscreen behavior checks, or pass `runner`, `helpers`, `core`, `network`, or `layout`. Tests inject fake runners/native workspace/clock sources and set `pollingEnabled: false` before State construction, then call refresh/actions explicitly. The suite also exercises harmless actual processes, QtTest pointer gestures, Theme propagation, and two-widget-set lifetimes; it creates no additional desktop bar and performs no real connectivity/lock/recording actions. `behavior.qml` is the test-only entrypoint.
 

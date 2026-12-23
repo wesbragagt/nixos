@@ -6,12 +6,16 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if (($#)); then
   scenarios=("$@")
 else
-  scenarios=(runner helpers core network layout battery microphone dictation questions questions-errors questions-deadlines questions-transport questions-transport-errors questions-render questions-input questions-markdown questions-history questions-history-ui)
+  scenarios=(runner helpers core network layout launcher-shell apps bookmarks calculator clipboard emoji battery microphone dictation questions questions-errors questions-deadlines questions-transport questions-transport-errors questions-render questions-input questions-markdown questions-history questions-history-ui)
 fi
 for scenario in "${scenarios[@]}"; do
   log=$(mktemp)
   trap 'rm -f "$log"' EXIT
-  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QUICKSHELL_TEST_SCENARIO="$scenario" timeout 20s \
+  scenario_env=()
+  if [[ "$scenario" == launcher-shell ]]; then
+    scenario_env=("XDG_DATA_DIRS=$root/fixtures/launcher-icons:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}")
+  fi
+  env "${scenario_env[@]}" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QUICKSHELL_TEST_SCENARIO="$scenario" timeout 20s \
     quickshell --no-color --path "$root/../behavior.qml" 2>&1 | tee "$log"
   if ! python3 -c 'import sys; text=open(sys.argv[1]).read(); sys.exit(0 if "BEHAVIOR PASS:" in text and "FAIL:" not in text and "Failed to load configuration" not in text else 1)' "$log"; then
     printf 'Behavior scenario failed: %s\n' "$scenario" >&2

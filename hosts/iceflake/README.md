@@ -21,9 +21,9 @@ Set the laptop scale in `home/hyprland/monitors.conf`.
 Run `hyprctl reload` and `kanshictl switch docked-lg` after editing while docked
 with the lid open. Scale edits do not need a rebuild.
 
-The application launcher uses XWayland so it can open when Hyprland does not
-advertise active outputs to new Wayland clients after display changes. Hyprland
-centers its window on the active display.
+Press Super+Space to open the application launcher on the focused display.
+The launcher runs in the existing Quickshell service and closes if that
+display disconnects.
 
 The shared Hyprland configuration enables touchpad suppression while typing and
 keeps tap-to-click available. A libinput quirk pairs keyd's virtual keyboard

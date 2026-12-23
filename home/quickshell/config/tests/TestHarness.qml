@@ -7,6 +7,7 @@ Item {
   property int attempts: 0
   property int checks: 0
   property bool failed: false
+  property bool runningStep: false
   function verify(condition, message) {
     checks++
     if (!condition) {
@@ -25,6 +26,7 @@ Item {
     running: !harness.failed
     repeat: true
     onTriggered: {
+      if (harness.runningStep) return
       if (harness.step === harness.steps.length) {
         stop()
         console.log("BEHAVIOR PASS: " + harness.checks + " assertions")
@@ -35,9 +37,15 @@ Item {
         harness.verify(false, "step " + harness.step + " timed out")
         return
       }
-      if (harness.steps[harness.step]() !== false) {
-        harness.step++
-        harness.attempts = 0
+      // QtTest may process timer events while sending synthetic input.
+      harness.runningStep = true
+      try {
+        if (harness.steps[harness.step]() !== false) {
+          harness.step++
+          harness.attempts = 0
+        }
+      } finally {
+        harness.runningStep = false
       }
     }
   }

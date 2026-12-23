@@ -43,10 +43,13 @@ in {
   strictDeps = true;
   __structuredAttrs = true;
 
+  # Release lockfile pins undici explicitly, but the manifest uses the catalog.
   postPatch = ''
+    substituteInPlace apps/server/package.json \
+      --replace-fail '"undici": "catalog:"' '"undici": "8.12.4"'
+    # Keep built-dev's offline license behavior without making Vite watch forever.
     substituteInPlace apps/web/vite.config.ts \
-      --replace-fail 'const host = explicitHost || "localhost";' \
-                     'const host = explicitHost || "127.0.0.1";'
+      --replace-fail '...(builtDev ? { watch: { exclude: rolldownWatchExclude } } : {}),' ""
   '';
 
   nativeBuildInputs = [
@@ -81,11 +84,12 @@ in {
   pnpmDeps = fetchPnpmDeps {
     inherit pnpm;
     pname = "t3code-deps";
-    version = "0.1.3";
+    version = "0.1.17";
     src = t3codeSrc;
+    inherit (finalAttrs) postPatch;
     inherit (finalAttrs) pnpmWorkspaces;
     fetcherVersion = 4;
-    hash = "sha256-t7DWJow4pdsqbFnMA+p3TDjYkr1asdFStnvnDxuxnFw=";
+    hash = "sha256-Mwy4W7uZRDa52+XjBp7CJrz9QpmDarbcNdBlmIw28s8=";
   };
 
   preBuild = ''

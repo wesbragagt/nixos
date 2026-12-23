@@ -5,9 +5,14 @@ theme:
 defaultThinkingLevel: low
 modelRoles:
   web: web/exa
-  advisor: ccflare/gpt-6.1-sol
-  smol: ccflare/claude-sonnet-5-5:medium
-  default: ccflare/gpt-6.1-terra
+  advisor: ccflare/gpt-6.2-sol
+  smol: ccflare/gpt-6-luna
+  default: ccflare/gpt-6.3-astra
+enabledModels:
+  - ccflare/gpt-6.3-astra
+  - ccflare/gpt-6.2-sol
+  - ccflare/gpt-6.1-terra
+  - ccflare/gpt-6-luna
 statusLine:
   preset: custom
   rightSegments:

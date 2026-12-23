@@ -1,2 +1,9 @@
 State 1.0 State.qml
 Widget 1.0 Widget.qml
+Session 1.0 Session.qml
+Panel 1.0 Panel.qml
+Apps 1.0 Apps.qml
+Bookmarks 1.0 Bookmarks.qml
+Calculator 1.0 Calculator.qml
+Clipboard 1.0 Clipboard.qml
+Emoji 1.0 Emoji.qml

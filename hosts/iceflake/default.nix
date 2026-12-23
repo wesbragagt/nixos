@@ -18,8 +18,6 @@ in
     '';
   };
 
-  home-manager.users.wesbragagt.imports = [ ../../home/wow-forever ];
-
   networking.hostName = "iceflake";
 
   networking.networkmanager.settings.connection."wifi.wake-on-wlan" = 8;

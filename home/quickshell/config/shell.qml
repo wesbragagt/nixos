@@ -19,6 +19,11 @@ import "features/walking-pad" as WalkingPad
 
 ShellRoot {
   Launcher.State { id: launcher }
+  Launcher.Apps { id: launcherApps }
+  Launcher.Bookmarks { id: launcherBookmarks }
+  Launcher.Calculator { id: launcherCalculator }
+  Launcher.Clipboard { id: launcherClipboard }
+  Launcher.Emoji { id: launcherEmoji }
   Metrics.State { id: metrics }
   Workspaces.State { id: workspaces }
   Audio.State { id: audio }
@@ -36,6 +41,17 @@ ShellRoot {
   WalkingPad.State { id: walkingPad }
   Layouts.Questions { featureState: questions }
   Layouts.ColorPicker {}
+  Layouts.Launcher {
+    session: Launcher.Session {
+      modes: ({
+        apps: launcherApps,
+        bookmarks: launcherBookmarks,
+        calculator: launcherCalculator,
+        clipboard: launcherClipboard,
+        emoji: launcherEmoji
+      })
+    }
+  }
 
   Variants {
     model: Quickshell.screens

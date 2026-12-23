@@ -17,30 +17,21 @@ let
 
   yamlFormat = pkgs.formats.yaml { };
 
-  # Metadata for models the bundled OMP catalog does not know. Without an entry
-  # here OMP falls back to contextWindow 128000, maxTokens 16384, reasoning
-  # false and zero cost, which breaks compaction and cost reporting.
-  # Values come from the models.dev `openai/gpt-6-astra` entry, the same
-  # catalogue OMP itself builds from.
-  modelMetadata = {
-    "gpt-6-astra" = {
-      name = "GPT-6 Astra";
-      reasoning = true;
-      supportsTools = true;
-      contextWindow = 1050000;
-      maxTokens = 128000;
-      input = [ "text" "image" ];
-      thinking = {
-        mode = "effort";
-        efforts = [ "low" "medium" "high" "xhigh" "max" ];
-      };
-      cost = {
-        input = 10;
-        output = 50;
-        cacheRead = 1;
-        cacheWrite = 12.5;
-      };
+  # Preserve ccflare's discovery metadata for models missing from OMP's catalog.
+  ccflareMetadata = {
+    reasoning = true;
+    supportsTools = true;
+    contextWindow = 128000;
+    maxTokens = 8192;
+    input = [ "text" "image" ];
+    thinking = {
+      mode = "effort";
+      efforts = [ "low" "medium" "high" "xhigh" "max" ];
     };
+  };
+  modelMetadata = {
+    "gpt-6.3-astra" = ccflareMetadata // { name = "GPT-6.3 Astra"; };
+    "gpt-6.2-sol" = ccflareMetadata // { name = "GPT-6.2 Sol"; };
     "gpt-6-luna" = {
       name = "GPT-6 Luna";
       reasoning = true;
@@ -59,45 +50,18 @@ let
         cacheWrite = 0.125;
       };
     };
-    "gpt-6-sol" = {
-      name = "GPT-6 Sol";
-      reasoning = true;
-      supportsTools = true;
-      contextWindow = 1050000;
-      maxTokens = 128000;
-      input = [ "text" "image" ];
-      thinking = {
-        mode = "effort";
-        efforts = [ "minimal" "low" "medium" "high" "xhigh" "max" ];
-      };
-      cost = {
-        input = 2;
-        output = 10;
-        cacheRead = 0.2;
-        cacheWrite = 2.5;
-      };
-    };
   };
 
-  # Keep configured aliases and discover new Codex models from ccflare.
   modelsFile = yamlFormat.generate "omp-models.yml" {
     providers.ccflare = {
       inherit (config.wes.ccflare) baseUrl apiKey;
       api = "anthropic-messages";
-      discovery.type = "openai-models-list";
-      models = map (id: { inherit id; } // (modelMetadata.${id} or { })) config.wes.ccflare.models;
-    };
-    providers.local-qwen = {
-      baseUrl = "http://127.0.0.1:7888/v1";
-      api = "openai-completions";
-      auth = "none";
-      models = [ {
-        id = "qwen-4b-64k";
-        name = "Qwen 4B 64K";
-        contextWindow = 65536;
-        maxTokens = 65536;
-        input = [ "text" "image" ];
-      } ];
+      models = map (id: { inherit id; } // (modelMetadata.${id} or { })) [
+        "gpt-6.3-astra"
+        "gpt-6.2-sol"
+        "gpt-6.1-terra"
+        "gpt-6-luna"
+      ];
     };
   };
 in

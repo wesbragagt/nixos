@@ -23,7 +23,7 @@ let
     exec-once = dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user stop hyprland-session.target && systemctl --user start hyprland-session.target
 
     $browser = zen-beta
-    $menu = rofi-freq
+    $menu = quickshell-launcher
     $mod = SUPER
     $term = kitty
 
@@ -98,13 +98,13 @@ let
     bind = $mod SHIFT, B, exec, edit-bookmarks
     bind = $mod, E, exec, thunar
     bind = $mod, Q, killactive,
-    bind = $mod, M, exec, rofi-bookmarks
+    bind = $mod, M, exec, quickshell-launcher bookmarks
     bind = $mod SHIFT, M, exec, edit-bookmarks
     bind = $mod, Space, exec, $menu
     bind = $mod, slash, exec, quickshell ipc --path "$HOME/.config/quickshell" call questions toggle
     bind = $mod, Escape, exec, loginctl lock-session
     bind = $mod, F, fullscreen,
-    bind = $mod, V, exec, clipboard-selector
+    bind = $mod, V, exec, quickshell-launcher clipboard
     bind = $mod, N, exec, agent-notify --open-latest
     bind = $mod SHIFT, V, togglefloating,
     bind = $mod, H, movefocus, l
@@ -113,24 +113,16 @@ let
     bind = $mod, J, movefocus, d
     bindm = $mod, mouse:272, movewindow
     bindm = $mod, mouse:273, resizewindow
-    bind = $mod, 1, workspace, 1
-    bind = $mod, 2, workspace, 2
-    bind = $mod, 3, workspace, 3
-    bind = $mod, 4, workspace, 4
-    bind = $mod, 5, workspace, 5
-    bind = $mod SHIFT, 1, movetoworkspace, 1
-    bind = $mod SHIFT, 2, movetoworkspace, 2
-    bind = $mod SHIFT, 3, movetoworkspace, 3
-    bind = $mod SHIFT, 4, movetoworkspace, 4
-    bind = $mod SHIFT, 5, movetoworkspace, 5
-    bind = $mod, 6, workspace, 6
-    bind = $mod, 7, workspace, 7
-    bind = $mod, 8, workspace, 8
-    bind = $mod, 9, workspace, 9
-    bind = $mod SHIFT, 6, movetoworkspace, 6
-    bind = $mod SHIFT, 7, movetoworkspace, 7
-    bind = $mod SHIFT, 8, movetoworkspace, 8
-    bind = $mod SHIFT, 9, movetoworkspace, 9
+    ${lib.concatMapStringsSep "\n" (n:
+      let desktop = toString n; in
+      if isLaptop then ''
+        bind = $mod, ${desktop}, exec, ${pairedWorkspace}/bin/paired-workspace switch ${desktop}
+        bind = $mod SHIFT, ${desktop}, exec, ${pairedWorkspace}/bin/paired-workspace move ${desktop}
+      '' else ''
+        bind = $mod, ${desktop}, workspace, ${desktop}
+        bind = $mod SHIFT, ${desktop}, movetoworkspace, ${desktop}
+      ''
+    ) (lib.range 1 9)}
     bind = $mod SHIFT, BackSpace, exec, waypaper
     bind = $mod SHIFT, P, exec, grim -g "$(slurp -d)" - | swappy -f -
     bind = $mod SHIFT, R, exec, wf-record
@@ -158,7 +150,7 @@ let
     exec-once = [workspace 5 silent] bitwarden
     exec-once = [workspace 8 silent] obsidian
     exec-once = wl-paste --watch cliphist store
-${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 36 -c rofi-freq -r
+${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 36 -c $menu -r
     exec-once = swaync
     exec-once = blueman-applet
     exec-once = swww-daemon
@@ -175,8 +167,6 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     windowrulev2 = opacity 0.7 0.7, class:^(waypaper)$
     windowrulev2 = float, class:^(bookmark-editor)$
     windowrulev2 = center, class:^(bookmark-editor)$
-    windowrulev2 = float, class:^(Rofi)$
-    windowrulev2 = center, class:^(Rofi)$
     windowrulev2 = tile, class:^(steam_app_default)$, title:^(Battle[.]net)$
   '';
   reloadHyprland = ''
@@ -273,6 +263,12 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
   lgMonitor = "LG Electronics LG ULTRAGEAR 411MXXQ3K634";
   lgMode = "2560x1440@164.96";
   hyprctl = "${config.wayland.windowManager.hyprland.finalPackage}/bin/hyprctl";
+  pairedWorkspace = pkgs.writeShellApplication {
+    name = "paired-workspace";
+    runtimeInputs = [ config.wayland.windowManager.hyprland.finalPackage pkgs.jq pkgs.util-linux ];
+    runtimeEnv.PAIRED_WORKSPACE_LG = lgMonitor;
+    text = builtins.readFile ./paired-workspace.sh;
+  };
   lgUnmirror = ''${hyprctl} keyword monitor "desc:${lgMonitor},${lgMode},0x-1440,1,mirror,none"'';
   closeDockedLid = pkgs.writeShellScript "close-docked-lid" ''
     set -e
@@ -292,6 +288,10 @@ in
   home.packages = with pkgs; [
     hyprlock
     idleControl
+  ];
+  systemd.user.services.quickshell.Service.Environment = lib.mkIf isLaptop [
+    ''"PAIRED_WORKSPACE_LG=${lgMonitor}"''
+    "PAIRED_WORKSPACE_BIN=${pairedWorkspace}/bin/paired-workspace"
   ];
 
   xdg.configFile."hypr/hyprlock.conf" = {
@@ -360,7 +360,7 @@ in
             position = "0,0";
           }
         ];
-        profile.exec = [ ''if grep -qs closed /proc/acpi/button/lid/*/state; then ${closeDockedLid}; else ${lgUnmirror} && ${restartBar}; fi'' ];
+        profile.exec = [ ''if grep -qs closed /proc/acpi/button/lid/*/state; then ${closeDockedLid}; else ${lgUnmirror} && ${pairedWorkspace}/bin/paired-workspace sync; ${restartBar}; fi'' ];
       }
       {
         # Listed after docked-lg so hotplug picks the open-lid layout; only the lid binds select it.

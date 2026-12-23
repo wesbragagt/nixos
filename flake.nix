@@ -38,7 +38,7 @@
     };
     t3code-src = {
       # Change this pointer to build a personal fork.
-      url = "github:pingdotgg/t3code/v0.1.3";
+      url = "github:pingdotgg/t3code/v0.1.17";
       flake = false;
     };
     syngo = {

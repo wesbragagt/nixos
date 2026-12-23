@@ -5,12 +5,12 @@
   ...
 }:
 let
-  rofiColorsDir = "${repoRoot}/rofi/colors";
-  rofiLaunchersDir = "${repoRoot}/rofi/launchers";
   footConfig = "${repoRoot}/home/apps/foot.ini";
   workmuxConfig = "${repoRoot}/home/apps/workmux.yaml";
 in
 {
+  home.packages = [ pkgs.moonlight-qt ];
+
   programs.foot.enable = true;
   programs.kitty = {
     enable = true;
@@ -23,18 +23,6 @@ in
     vaults."notes-live-sync" = {
       target = "notes-live-sync";
     };
-  };
-
-  programs.rofi = {
-    enable = true;
-    package = pkgs.rofi;
-    terminal = "${pkgs.foot}/bin/foot";
-    extraConfig = {
-      modi = "drun,run,window";
-      show-icons = true;
-      drun-display-format = "{name}";
-    };
-    theme = "${config.xdg.configHome}/rofi/launchers/type-2/style-1.rasi";
   };
 
   home.file.".cache/nwg-dock-pinned".text = ''
@@ -73,7 +61,7 @@ in
     Type=Application
     Name=Bookmarks
     Comment=Open a bookmark from bookmarks.md in the default browser
-    Exec=rofi-bookmarks
+    Exec=quickshell-launcher bookmarks
     Icon=bookmarks-organize
     Terminal=false
     Categories=Utility;
@@ -83,8 +71,8 @@ in
     [Desktop Entry]
     Type=Application
     Name=Calculator
-    Comment=Type expressions in rofi and get results
-    Exec=env ROFI_PLUGIN_PATH=${pkgs.rofi-calc}/lib/rofi rofi -show calc -modi calc -display-calc Calculator -window-title Calculator -p Calculator -no-show-match -no-sort
+    Comment=Evaluate expressions and reuse saved results
+    Exec=quickshell-launcher calculator
     Icon=accessories-calculator
     Terminal=false
     Categories=Utility;Calculator;
@@ -96,11 +84,7 @@ in
     Type=Application
     Name=Emoji Picker
     Comment=Search for an emoji and copy it to the clipboard
-    Exec=${pkgs.writeShellScript "emoji-picker" ''
-      export ROFI_PLUGIN_PATH=${pkgs.rofi-emoji}/lib/rofi
-      export XDG_DATA_DIRS=${pkgs.rofi-emoji}/share:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
-      exec ${pkgs.rofi}/bin/rofi -show emoji -modi emoji -display-emoji Emoji -p Emoji -emoji-mode copy
-    ''}
+    Exec=quickshell-launcher emoji
     Icon=face-smile
     Terminal=false
     Categories=Utility;
@@ -121,8 +105,6 @@ in
 
   xdg.configFile = {
     "foot/foot.ini".source = config.lib.file.mkOutOfStoreSymlink footConfig;
-    "rofi/colors".source = config.lib.file.mkOutOfStoreSymlink rofiColorsDir;
-    "rofi/launchers".source = config.lib.file.mkOutOfStoreSymlink rofiLaunchersDir;
     "workmux/config.yaml".source = config.lib.file.mkOutOfStoreSymlink workmuxConfig;
     "swappy/config".text = ''
       [Default]

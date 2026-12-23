@@ -14,14 +14,14 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "claude-code";
-  version = "2.1.296";
+  version = "2.1.356";
 
   src = fetchzip {
     url = "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-${finalAttrs.version}.tgz";
-    hash = "sha256-EXsc1hJCJf3s0tIGqBFg78rL2RRzsPGXWY22BjZjPZ8=";
+    hash = "sha256-dq7fKDppwCWQYJ+gySlopvQQIUq4gxqoVIWDNyxFN24=";
   };
 
-  npmDepsHash = "sha256-NVhuNW+YGDXmEVbinhvl8WFrUeVvzMcGxk+h2VfXdK8=";
+  npmDepsHash = "sha256-VF1jXCc8dH2b53IXSsrZOgVkiNktE5Vuc7cb58Yb95M=";
 
   strictDeps = true;
 
@@ -35,7 +35,7 @@ buildNpmPackage (finalAttrs: {
     cat > package.json <<'EOF'
     {
       "name": "@anthropic-ai/claude-code",
-      "version": "2.1.296",
+      "version": "2.1.356",
       "bin": {
         "claude": "bin/claude.exe"
       },
@@ -56,8 +56,8 @@ buildNpmPackage (finalAttrs: {
       },
       "dependencies": {},
       "optionalDependencies": {
-        "@anthropic-ai/claude-code-linux-x64": "2.1.296",
-        "@anthropic-ai/claude-code-darwin-arm64": "2.1.296"
+        "@anthropic-ai/claude-code-linux-x64": "2.1.356",
+        "@anthropic-ai/claude-code-darwin-arm64": "2.1.356"
       },
       "files": [
         "bin/claude.exe",
