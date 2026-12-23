@@ -16,6 +16,7 @@ import "features/lock" as Lock
 import "features/questions" as Questions
 import "features/vanta" as Vanta
 import "features/walking-pad" as WalkingPad
+import "features/wallpaper" as Wallpaper
 
 ShellRoot {
   Launcher.State { id: launcher }
@@ -39,6 +40,8 @@ ShellRoot {
   Questions.State { id: questions }
   Vanta.State { id: vanta }
   WalkingPad.State { id: walkingPad }
+  Wallpaper.State { id: wallpaper }
+  Layouts.Wallpaper { featureState: wallpaper }
   Layouts.Questions { featureState: questions }
   Layouts.ColorPicker {}
   Layouts.Launcher {

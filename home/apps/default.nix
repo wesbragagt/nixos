@@ -103,6 +103,18 @@ in
     Keywords=color;colour;hex;rgb;hsl;
   '';
 
+  xdg.dataFile."applications/wallpaper-picker.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Wallpaper Picker
+    Comment=Choose a desktop wallpaper
+    Exec=quickshell ipc --path ${config.xdg.configHome}/quickshell call wallpaper toggle
+    Icon=preferences-desktop-wallpaper
+    Terminal=false
+    Categories=Utility;Graphics;
+    Keywords=wallpaper;background;
+  '';
+
   xdg.configFile = {
     "foot/foot.ini".source = config.lib.file.mkOutOfStoreSymlink footConfig;
     "workmux/config.yaml".source = config.lib.file.mkOutOfStoreSymlink workmuxConfig;
@@ -111,26 +123,6 @@ in
       early_exit=true
       auto_save=true
       save_dir=$HOME/Screenshots
-    '';
-    "waypaper/config.ini".text = ''
-      [Settings]
-      language = en
-      folder = /home/wesbragagt/Wallpapers
-      monitors = All
-      backend = swww
-      fill = fill
-      sort = name
-      color = #ffffff
-      subfolders = False
-      show_hidden = False
-      show_gifs_only = False
-      number_of_columns = 3
-      swww_transition_type = any
-      swww_transition_step = 90
-      swww_transition_angle = 0
-      swww_transition_duration = 2
-      swww_transition_fps = 60
-      use_xdg_state = False
     '';
   };
 }

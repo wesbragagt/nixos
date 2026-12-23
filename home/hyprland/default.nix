@@ -123,7 +123,7 @@ let
         bind = $mod SHIFT, ${desktop}, movetoworkspace, ${desktop}
       ''
     ) (lib.range 1 9)}
-    bind = $mod SHIFT, BackSpace, exec, waypaper
+    bind = $mod SHIFT, BackSpace, exec, quickshell ipc --path "$HOME/.config/quickshell" call wallpaper toggle
     bind = $mod SHIFT, P, exec, grim -g "$(slurp -d)" - | swappy -f -
     bind = $mod SHIFT, R, exec, wf-record
     bind = $mod SHIFT, T, exec, wf-record-region
@@ -160,11 +160,6 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
       cm_fs_passthrough = 2
     }
 
-    windowrulev2 = float, class:^(waypaper)$
-    windowrulev2 = size 900 600, class:^(waypaper)$
-    windowrulev2 = center, class:^(waypaper)$
-    windowrulev2 = animation fade, class:^(waypaper)$
-    windowrulev2 = opacity 0.7 0.7, class:^(waypaper)$
     windowrulev2 = float, class:^(bookmark-editor)$
     windowrulev2 = center, class:^(bookmark-editor)$
     windowrulev2 = tile, class:^(steam_app_default)$, title:^(Battle[.]net)$
