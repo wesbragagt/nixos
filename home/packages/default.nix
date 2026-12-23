@@ -150,7 +150,6 @@ in
       firefox
       gtk3
       nwg-dock-hyprland
-      waypaper
       swww
       blueman
       slack
