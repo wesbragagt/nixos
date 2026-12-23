@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ inputs, lib, pkgs, ... }:
 
 let
   hardwareConfig = ./hardware-configuration.nix;
@@ -29,6 +29,11 @@ in
   # Identity
   networking.hostName = "icebox";
 
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = "wesbragagt";
+  };
+
   # Wake-on-LAN for the wired NIC. BIOS enables platform support, but Linux
   # still needs to allow the PCI device as a wake source and arm magic-packet
   # wake after each boot.
@@ -48,6 +53,31 @@ in
       fi
       ${pkgs.ethtool}/bin/ethtool -s "$iface" wol g
     '';
+  };
+
+  # Game streaming host for Moonlight clients over Tailscale.
+  services.sunshine = {
+    enable = true;
+    package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sunshine;
+    autoStart = true;
+    openFirewall = false;
+    # The integrated GPU lacks AV1 encoding. Use the RX 9060 XT.
+    settings.adapter_name = "/dev/dri/by-path/pci-0000:03:00.0-render";
+    settings.capture = "wlr";
+    settings.origin_web_ui_allowed = "pc";
+    settings.csrf_allowed_origins = "https://icebox:47990";
+    applications.apps = [
+      {
+        name = "Desktop";
+        image-path = "desktop.png";
+      }
+      {
+        name = "Steam Big Picture";
+        detached = [ "setsid steam steam://open/bigpicture" ];
+        prep-cmd = [ { undo = "setsid steam steam://close/bigpicture"; } ];
+        image-path = "steam.png";
+      }
+    ];
   };
 
   hardware.bluetooth = {

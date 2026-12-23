@@ -47,6 +47,7 @@ in
     ./modules/cron.nix
   ]
   ++ lib.optionals ((hostProfile.features or { }).vanta or false) [ ./modules/vanta.nix ]
+  ++ lib.optionals ((hostProfile.features or { }).walle-media or false) [ ./modules/walle-media.nix ]
   ++ lib.optionals (!isHeadless) [
     ./modules/graphics.nix
     ./modules/audio.nix

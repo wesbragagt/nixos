@@ -92,6 +92,7 @@
         syngo = false;
         vanta = false;
         color-cycle-wallpapers = false;
+        walle-media = false;
         # Coding agents ship on every host; set "<name>: false" in
         # /etc/nixos/features.yaml to opt a host out.
         # Off by default: the upstream npm postinstall downloads from
@@ -247,7 +248,7 @@
             hasWireless = false;
             graphics = "amd";
             hypridle = {
-              lockTimeout = 900;
+              lockTimeout = null;
               dpmsTimeout = 1200;
               suspendTimeout = 3600;
               suspendRequiresNoSsh = true;

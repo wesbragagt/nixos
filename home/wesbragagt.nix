@@ -46,6 +46,7 @@ let
     ]
     ++ lib.optionals (!isHeadless && transcribeEnabled) [ ./transcribe ]
     ++ lib.optionals (!isHeadless && dictateEnabled) [ ./dictate ]
+    ++ lib.optionals (!isHeadless && (features.gaming or false)) [ ./battle-net ]
     ++ lib.optionals (isLinux && syngoEnabled) [ ./syngo ];
 
     home.username = "wesbragagt";

@@ -99,6 +99,7 @@ in
 
       # secrets / auth
       libsecret
+      bws
 
       # data
       csvlens # interactive CSV viewer
@@ -153,6 +154,7 @@ in
       swww
       blueman
       slack
+      discord
       unstable.signal-desktop
       libreoffice-fresh
       (symlinkJoin {

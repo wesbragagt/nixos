@@ -146,16 +146,13 @@ Skip this step when not running inside tmux (`echo "$TMUX"` is empty).
 
 Report the resolved output path (noting when it was redirected to the main checkout), task count, unresolved questions, and the first ready task. Do not claim an assumption is a decision.
 
-End with the exact commands to run the tasks, using the resolved absolute path to `tasks.yaml` (the main checkout path when redirected from a worktree). Offer both:
+Show the exact `/wgoal` command as a standalone fenced code block so the user can copy it. Use the resolved absolute path to `tasks.yaml` (the main checkout path when redirected from a worktree). Do not leave placeholders in the command you give the user.
 
-1. `/code <output-dir>/tasks.yaml` runs each task once, then stops.
-2. `/wgoal <output-dir>/tasks.yaml` runs `/code` in a loop until `wtask` reports every task done. It retries failed tasks with the verifier's evidence, up to 3 rounds. Add `--max-rounds N` to change the cap. Add `-s` (or `--session`) to implement the tasks in the current session instead of dispatching subagents.
-
-Recommend option 1 when the task count is 3 or fewer, and option 2 otherwise. Both commands are for Claude Code. OMP disables the `code` skill.
+`/wgoal <absolute-path-to-tasks.yaml>` runs tasks until `wtask` reports every task done, retrying failed tasks with the verifier's evidence for up to 3 rounds. Add `--max-rounds N` to change the cap. Add `-s` (or `--session`) to implement tasks in the current session.
 
 Example:
 
-```text
+````text
 Created: <main-checkout-root>/.specs/<feature-name>/ (redirected from worktree)
 - spec.md
 - tasks.yaml (4 open tasks)
@@ -164,6 +161,8 @@ Created: <main-checkout-root>/.specs/<feature-name>/ (redirected from worktree)
 Open questions: none
 First ready task: define-domain-model
 
-Run the tasks (4 tasks, so use the loop form):
-/wgoal /home/me/repo/.specs/<feature-name>/tasks.yaml
+Run the tasks with this command:
 ```
+/wgoal /home/me/repo/.specs/search-index/tasks.yaml
+```
+````

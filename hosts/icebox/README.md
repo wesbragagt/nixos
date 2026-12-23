@@ -1,6 +1,8 @@
 # icebox
 
-Starter desktop host based on `nixos-hp`, using hostname `icebox`, the same `wesbragagt` user, and shared base config, but without laptop-only/wireless profile features. It lists no `swapAltSuperKeyboards`, so no keyboard swaps Alt/Super, and uses a desktop idle policy: lock after 15 minutes, turn displays off after 20 minutes, and suspend after 30 minutes only when no SSH session is active.
+Starter desktop host based on `nixos-hp`, using hostname `icebox`, the same `wesbragagt` user, and shared base config, but without laptop-only/wireless profile features. It lists no `swapAltSuperKeyboards`, so no keyboard swaps Alt/Super. The desktop logs in automatically and does not lock automatically. It turns displays off after 20 minutes and attempts to suspend after 60 minutes.
+
+Idle suspend is skipped while SSH or T3 Code work is active, or if the local T3 Code database cannot be read. A skipped attempt waits for the next idle period.
 
 `idle-control toggle` or Super+Shift+I disables idle timers without unlocking the desktop. The lock screen runs in its own `hyprlock.service`, so stopping `hypridle.service` does not kill it and leave Hyprland locked without a password prompt.
 

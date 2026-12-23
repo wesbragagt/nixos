@@ -163,6 +163,11 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     windowrulev2 = float, class:^(bookmark-editor)$
     windowrulev2 = center, class:^(bookmark-editor)$
     windowrulev2 = tile, class:^(steam_app_default)$, title:^(Battle[.]net)$
+    windowrulev2 = nomaxsize, class:^(steam_app_battlenet)$, title:^Battle[.]net( Login)?$
+    windowrulev2 = tile, class:^(steam_app_battlenet)$, title:^Battle[.]net( Login)?$
+    # Battle.net Login keeps its 388x719 form with 2px borders inside the tile.
+    windowrulev2 = pseudo, class:^(steam_app_battlenet)$, title:^Battle[.]net Login$
+    windowrulev2 = size 392 723, class:^(steam_app_battlenet)$, title:^Battle[.]net Login$
   '';
   reloadHyprland = ''
     (
@@ -193,7 +198,7 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
       if is_active; then
         text="💤 idle"
         class="enabled"
-        tooltip=$'Idle enabled\nLock, screen-off, and suspend timers can run.\nClick or press Super+Shift+I to keep awake.'
+        tooltip=$'Idle enabled\nConfigured idle timers can run.\nClick or press Super+Shift+I to keep awake.'
       else
         text="☕ awake"
         class="inhibited"
@@ -218,7 +223,7 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
           ${pkgs.libnotify}/bin/notify-send "Idle disabled" "This computer will stay awake." || true
         else
           ${pkgs.systemd}/bin/systemctl --user start "$service"
-          ${pkgs.libnotify}/bin/notify-send "Idle enabled" "Lock, screen-off, and suspend timers are active." || true
+          ${pkgs.libnotify}/bin/notify-send "Idle enabled" "Configured idle timers are active." || true
         fi
         print_status
         ;;
@@ -245,6 +250,47 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
       ${pkgs.systemd}/bin/systemd-cat -t hypridle-suspend-if-no-ssh echo "Skipping idle suspend: SSH session active"
       exit 0
     fi
+
+    ${lib.optionalString ((hostProfile.name or "") == "icebox") ''
+      # T3 Code retains completed runs and ready sessions in its database.
+      t3_db="''${T3CODE_HOME:-$HOME/.t3}/userdata/statev2.sqlite"
+      if ! t3_active=$(${pkgs.sqlite}/bin/sqlite3 -batch -readonly -init /dev/null "$t3_db" <<'SQL'
+    WITH live_threads AS (
+      SELECT thread_id, active_provider_thread_id, archived_at
+      FROM orchestration_v2_projection_threads
+      WHERE deleted_at IS NULL
+    )
+    SELECT EXISTS (
+      SELECT 1 FROM orchestration_v2_projection_runs AS run
+      JOIN live_threads AS thread USING (thread_id)
+      WHERE run.status IN ('preparing', 'starting', 'running', 'waiting')
+        OR (run.status = 'queued' AND thread.archived_at IS NULL
+            AND json_extract(run.payload_json, '$.queueHeld') IS NOT 1)
+      UNION ALL
+      SELECT 1 FROM orchestration_v2_projection_provider_threads AS provider
+      JOIN live_threads AS thread USING (thread_id)
+      WHERE (thread.active_provider_thread_id IS NULL
+             OR provider.provider_thread_id = thread.active_provider_thread_id)
+        AND json_array_length(provider.payload_json, '$.pendingBackgroundTasks') > 0
+      UNION ALL
+      SELECT 1 FROM orchestration_v2_projection_turn_items AS item
+      JOIN live_threads AS thread USING (thread_id)
+      LEFT JOIN orchestration_v2_projection_runs AS run USING (run_id)
+      WHERE item.type IN ('command_execution', 'dynamic_tool', 'subagent')
+        AND item.status IN ('pending', 'running', 'waiting')
+        AND (item.run_id IS NULL OR run.status <> 'rolled_back')
+        AND NOT (item.type = 'dynamic_tool'
+                 AND json_extract(item.payload_json, '$.input.persistent') IS 1)
+    );
+    SQL
+      ); then
+        ${pkgs.systemd}/bin/systemd-cat -t hypridle-suspend-if-no-ssh echo "Skipping idle suspend: could not check T3 Code activity"
+        exit 0
+      elif [[ "$t3_active" != 0 ]]; then
+        ${pkgs.systemd}/bin/systemd-cat -t hypridle-suspend-if-no-ssh echo "Skipping idle suspend: T3 Code work active"
+        exit 0
+      fi
+    ''}
 
     ${pkgs.systemd}/bin/systemctl suspend
   '';
@@ -390,16 +436,18 @@ in
     settings = {
       general = {
         lock_cmd = "pidof hyprlock || systemctl --user start hyprlock.service";
-        before_sleep_cmd = "loginctl lock-session";
         after_sleep_cmd = "hyprctl dispatch dpms on";
         ignore_dbus_inhibit = false;
+      } // lib.optionalAttrs (hypridle.lockTimeout != null) {
+        before_sleep_cmd = "loginctl lock-session";
       };
 
-      listener = [
+      listener = lib.optionals (hypridle.lockTimeout != null) [
         {
           timeout = hypridle.lockTimeout;
           on-timeout = "loginctl lock-session";
         }
+      ] ++ [
         {
           timeout = hypridle.dpmsTimeout;
           on-timeout = "hyprctl dispatch dpms off";

@@ -40,9 +40,9 @@
 
     hypridle = {
       lockTimeout = lib.mkOption {
-        type = lib.types.ints.positive;
+        type = lib.types.nullOr lib.types.ints.positive;
         default = 3600;
-        description = "Seconds of inactivity before locking the session.";
+        description = "Seconds of inactivity before locking the session, or null to disable automatic locking.";
       };
 
       dpmsTimeout = lib.mkOption {
