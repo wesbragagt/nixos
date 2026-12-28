@@ -2,6 +2,7 @@
   lib,
   hostSystem,
   hostProfile ? { },
+  inputs,
   ...
 }:
 let
@@ -19,6 +20,9 @@ in
     ./ssh
     ./yazi
     ./schedules
+  ]
+  ++ lib.optionals isLinux [
+    ./bitwarden-ssh-agent
   ]
   ++ lib.optionals (isLinux && !isHeadless) [
     ./apps

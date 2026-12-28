@@ -1,7 +1,8 @@
-{ inputs, lib, pkgs, ... }:
+{ config, inputs, lib, pkgs, hostProfile ? { }, ... }:
 
 let
   hardwareConfig = ./hardware-configuration.nix;
+  inherit (config.sops) secrets;
 in
 {
   imports = (lib.optional (builtins.pathExists hardwareConfig) hardwareConfig) ++ [
@@ -28,6 +29,26 @@ in
 
   # Identity
   networking.hostName = "icebox";
+
+  sops.secrets.bw_api_key.owner = "wesbragagt";
+
+  home-manager.users.wesbragagt =
+    { config, ... }:
+    {
+      systemd.user.services.bitwarden-ssh-agent.Service = {
+        LoadCredential = "bw_api_key:${secrets.bw_api_key.path}";
+        # Kept out of SOPS so the vault password never enters git.
+        LoadCredentialEncrypted = "bw_master_password:%h/.config/credstore.encrypted/bw_master_password";
+        # Empty defaults let the agent start for manual unlock if either file is missing.
+        SetCredential = [
+          "bw_master_password:"
+          "bw_api_key:"
+        ];
+        ExecStart = lib.mkForce "${
+          config.home.file.".local/bin/bitwarden-ssh-agent".source
+        } serve --socket %h/.bitwarden-ssh-agent.sock --config %d/bw_api_key";
+      };
+    };
 
   services.displayManager.autoLogin = {
     enable = true;

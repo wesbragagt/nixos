@@ -14,21 +14,16 @@ sudo nixos-generate-config --show-hardware-config > hosts/icebox/hardware-config
 
 Do not copy `hosts/nixos-hp/hardware-configuration.nix`; it contains HP-specific disk UUIDs and CPU modules.
 
-This host starts in SOPS bootstrap mode (`sopsHostKeyPath = null` in `flake.nix`), so the first switch does not require `/etc/ssh/ssh_host_ed25519_key` or an `icebox` recipient in `.sops.yaml`.
+Icebox is enrolled as a SOPS recipient and uses
+`/etc/ssh/ssh_host_ed25519_key` for unattended decryption. Its Bitwarden
+agent loads the API key from SOPS and the master password from a systemd
+credential stored only on icebox. Provision it again after a reinstall.
+See [the secrets guide](../../secrets/README.md#bitwarden-credentials) for
+credential rotation and recovery.
 
-After the first successful switch, enable unattended secrets:
-
-1. Generate or verify the host key on icebox:
-
-```bash
-sudo ssh-keygen -A
-nix-shell -p ssh-to-age --run 'ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub'
-```
-
-2. Add that recipient to `.sops.yaml` and re-wrap secrets from an admin machine:
-
-```bash
-sops-updatekeys-all
-```
-
-3. Set `sopsHostKeyPath = "/etc/ssh/ssh_host_ed25519_key"` for `icebox` in `flake.nix`, commit/push, then switch again.
+If reinstalling icebox, preserve and restore its SSH host private key securely,
+or enroll the replacement host recipient and re-wrap the shared secrets
+before enabling its SOPS configuration. Any enrolled host can decrypt every
+entry in the shared file. Follow
+[the machine setup guide](../../docs/add-another-machine.md#6-add-this-machine-as-a-sops-recipient)
+for enrollment.

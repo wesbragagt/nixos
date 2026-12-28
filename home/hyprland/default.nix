@@ -147,7 +147,6 @@ let
 
     exec-once = [workspace 1 silent] foot
     exec-once = [workspace 2 silent] zen-beta
-    exec-once = [workspace 5 silent] bitwarden
     exec-once = [workspace 8 silent] obsidian
     exec-once = wl-paste --watch cliphist store
 ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 36 -c $menu -r

@@ -12,14 +12,14 @@ tags:
 
 # Add a YubiKey as a SOPS age Recipient
 
-This repo uses `sops-nix` with optional secrets files, so builds still work when no secrets exist yet.
+Each enrolled YubiKey can decrypt the entire shared file, including the Bitwarden API key. Icebox also needs its enrolled host key and local master password credential for automatic unlock.
 
 ## Prerequisites
 
 Apply the current config so the tools are installed:
 
 ```bash
-sudo nixos-rebuild switch --flake .#nixos-hp
+rebuild
 ```
 
 ## 1. Create the YubiKey age identity
@@ -66,7 +66,7 @@ creation_rules:
 Recommended pattern for the shared GitOps file:
 - keep the **host recipient** for unattended system decryption
 - add one or more **YubiKey recipients** for admin access
-- optionally add a **backup software age key**
+- keep the existing passphrase-protected recovery recipient
 
 Get the host recipient with:
 
@@ -98,7 +98,7 @@ find secrets -type f -name '*.yaml' -exec sops updatekeys -y {} \;
 ## 6. Test decryption
 
 ```bash
-sops -d secrets/secrets.yaml
+sops -d secrets/secrets.yaml >/dev/null
 ```
 
 ## FAQ
@@ -113,9 +113,9 @@ Get it with:
 ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-### Why does `sops -d secrets/secrets.yaml` still need the YubiKey inserted?
+### Why can local SOPS need the YubiKey?
 
-Manual CLI use in your normal user shell typically decrypts via the YubiKey recipient. The host recipient is mainly consumed by NixOS/`sops-nix`. So local `sops` commands usually still need the YubiKey present unless you add a software age key too.
+Manual CLI use in your normal user shell typically decrypts via the YubiKey recipient. The host recipient is mainly consumed by NixOS/`sops-nix`. Use the enrolled password-protected recovery identity when the YubiKey is unavailable. See [the recovery guide](../secrets/README.md#recover-access-to-the-shared-file).
 
 ### How does local `sops` find my YubiKey identity?
 
@@ -157,22 +157,10 @@ Then:
 
 ### Can I make local `sops` work without the YubiKey inserted?
 
-Yes, by adding a software age key as another recipient. That is more convenient, but weaker than requiring the hardware key for admin access.
-
-Create one with:
-
-```bash
-age-keygen -o ~/.config/sops/age/backup.txt
-cat ~/.config/sops/age/backup.txt >> ~/.config/sops/age/keys.txt
-chmod 600 ~/.config/sops/age/backup.txt ~/.config/sops/age/keys.txt
-age-keygen -y ~/.config/sops/age/backup.txt
-```
-
-Then add the resulting public recipient to `.sops.yaml` and run:
-
-```bash
-sops-updatekeys-all
-```
+Yes. A passphrase-protected age recovery identity is already enrolled. Follow
+[the recovery guide](../secrets/README.md#recover-access-to-the-shared-file)
+to restore and test it. Keep the encrypted identity and its passphrase
+available independently of Bitwarden and the YubiKey.
 
 ## YubiKey command cheat sheet
 

@@ -37,11 +37,12 @@ let
     # the current working directory before running the requested command.
     export BASH_ENV="$HOME/.config/bash/bash_env"
 
+${lib.optionalString isDarwin ''
     if [[ -z "$SSH_AUTH_SOCK" && -S "$HOME/.bitwarden-ssh-agent.sock" ]]; then
       export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
     fi
 
-${lib.optionalString isLinux ''
+''}${lib.optionalString isLinux ''
     # uv-managed venv pythons are downloaded standalone builds that don't get the
     # wrappedPython LD_LIBRARY_PATH prefix, so wheels that dlopen libstdc++ (duckdb,
     # pyarrow, ...) fail to import. Expose the nix-ld library path here so uv's

@@ -32,9 +32,11 @@ sudo sed -i "s/nixos-hp/$HOST/" /mnt/etc/nixos/hosts/$HOST/default.nix
 #      hostProfile = { isLaptop = false; hasWireless = false; graphics = "generic"; };
 #    };
 
-# 7. If using repo secrets, pre-generate target SSH host key, add its age
-#    recipient to .sops.yaml, then run sops-updatekeys-all with your YubiKey.
-#    This makes the first activation able to decrypt /run/secrets/exa_api_key.
+# 7. Skip this step unless the host should have every shared secret,
+#    including the Bitwarden API key. For a trusted host, add the
+#    printed recipient to .sops.yaml and run sops-updatekeys-all on an
+#    enrolled machine. Copy both updated files into the install checkout.
+#    Set sopsHostKeyPath = "/etc/ssh/ssh_host_ed25519_key" in its profile.
 sudo install -d -m 0755 /mnt/etc/ssh
 sudo ssh-keygen -t ed25519 -N "" -f /mnt/etc/ssh/ssh_host_ed25519_key
 nix-shell -p ssh-to-age --run 'ssh-to-age < /mnt/etc/ssh/ssh_host_ed25519_key.pub'
@@ -45,7 +47,8 @@ sudo nixos-install --flake /mnt/etc/nixos#$HOST --root /mnt
 
 # 9. Reboot, log in, then on the running system:
 git clone https://github.com/wesbragagt/nixos-config ~/nixos-config
-sudo nixos-rebuild switch --flake ~/nixos-config#$HOST
+cd ~/nixos-config
+rebuild
 ```
 
 After the first switch, `home-manager` activates automatically (it's wired in as a NixOS module). Clone this repo to `~/nixos-config` before first graphical use; Quickshell and Neovim use out-of-store links into that working tree for live iteration. Add your SSH public key to `users.users.<you>.openssh.authorizedKeys.keys` in `common.nix` (or per-host) before the next push so passwordless SSH from your other machines works.
@@ -345,12 +348,66 @@ Private key lives in the Bitwarden SSH agent; the matching public key is pinned 
 
 Passwordless sudo for `wheel` is set in `common.nix`.
 
+## Headless Bitwarden SSH agent
+
+Linux Home Manager installs the headless agent from
+[the pinned fork](https://github.com/wesbragagt/bitwarden-ssh-agent) and the
+official `bw` CLI. The service starts with the user session and listens on
+`~/.bitwarden-ssh-agent.sock`. Shells, SSH, and Git signing use that socket.
+
+On a host moving from Bitwarden Desktop, close Desktop before starting the
+service. The service skips startup while another agent listens on its socket.
+On a new Linux host using manual unlock, run these commands in a fresh shell.
+Skip the login if the CLI is already signed in.
+
+```bash
+bw login --apikey
+systemctl --user start bitwarden-ssh-agent
+bitwarden-ssh-agent unlock
+```
+
+The CLI prompts for the personal API key. Keep plaintext credentials out
+of shell history and Git. Import SSH keys to the vault with
+`bitwarden-ssh-agent import` if needed. Check the agent and a public key:
+
+```bash
+systemctl --user status bitwarden-ssh-agent
+ssh-add -l
+ssh-add -T ~/.ssh/github_sign_key.pub
+```
+
+To check Git SSH signing using the configured key, run:
+
+```bash
+git_test_dir=$(mktemp -d)
+git init -q "$git_test_dir"
+git -C "$git_test_dir" commit --allow-empty -S -m "Verify SSH signing"
+awk '{print "test@example.invalid", $1, $2}' ~/.ssh/github_sign_key.pub > "$git_test_dir/allowed_signers"
+git -C "$git_test_dir" -c gpg.ssh.allowedSignersFile="$git_test_dir/allowed_signers" verify-commit HEAD
+```
+
+Remove the test directory after checking it.
+
+Icebox and macpro each unlock with a systemd credential encrypted for their
+user and host. Icebox reads its API key from SOPS. See
+[secrets/README.md](secrets/README.md#bitwarden-credentials) for credential
+setup and rotation. Other Linux hosts use manual unlock after the
+service starts.
+
+Macpro uses its separate `~/.dotfiles/nixos` configuration. To check automatic
+unlock after boot, run `ssh-add -l`. If the agent is locked, manually unlock
+through SSH. Its SSH session may lack `XDG_RUNTIME_DIR`, so use:
+
+```bash
+ssh -t macpro-nixos 'bitwarden-ssh-agent unlock --control-socket "/run/user/$(id -u)/bitwarden-ssh-agent.ctl"'
+```
+
 ## Secrets
 
-This repo now includes `sops-nix` scaffolding with an optional repo-shared secrets file:
+[Edit or recover the shared SOPS file](secrets/README.md#recover-access-to-the-shared-file)
+with an enrolled YubiKey or the encrypted age recovery key and its passphrase.
 
-- `secrets/secrets.yaml`
-- repo-level recipient config in `.sops.yaml`
-
-If that file does not exist, the config still evaluates/builds. New hosts can bootstrap with `sopsHostKeyPath = null`; after their SSH host recipient is added to `.sops.yaml` and secrets are re-wrapped, set `sopsHostKeyPath = "/etc/ssh/ssh_host_ed25519_key"` for unattended rebuilds with `/run/secrets/exa_api_key`.
-See `secrets/README.md` for the YubiKey + age workflow and `docs/add-another-machine.md` for multi-host setup.
+Icebox requires `secrets/secrets.yaml`, its enrolled SSH host key, and its
+local master password credential for automatic unlock. Every recipient can decrypt every entry. New hosts can
+leave `sopsHostKeyPath = null` and unlock Bitwarden manually.
+See [host enrollment](docs/add-another-machine.md#6-add-this-machine-as-a-sops-recipient).

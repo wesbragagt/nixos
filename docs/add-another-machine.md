@@ -130,6 +130,11 @@ The profile controls shared laptop/desktop behavior:
 
 ## 6. Add this machine as a SOPS recipient
 
+Every recipient in the shared file rule can decrypt every entry, including
+the Bitwarden API key. Enroll a host only if it is trusted
+with all shared secrets. For password-protected recovery without a YubiKey,
+see [the secrets guide](../secrets/README.md#recover-access-to-the-shared-file).
+
 For a brand-new machine, you can bootstrap without SOPS by leaving the host profile's `sopsHostKeyPath = null`. This avoids the chicken-and-egg problem where the first switch needs `/etc/ssh/ssh_host_ed25519_key` before the host key exists or before it has been added to `.sops.yaml`.
 
 After the first successful switch, add the host SSH recipient and enable unattended system secrets by setting:
@@ -138,7 +143,7 @@ After the first successful switch, add the host SSH recipient and enable unatten
 sopsHostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
 ```
 
-The YubiKey is still useful for editing/re-wrapping secrets, but the host recipient is what makes future `nixos-rebuild switch` work without depending on a YubiKey being present.
+The host recipient lets future `rebuild` activations decrypt secrets without a YubiKey. An enrolled YubiKey or recovery identity can edit and re-wrap the file.
 
 ## 7. Get the new machine's host recipient
 
@@ -198,50 +203,43 @@ sops-updatekeys-all
 
 That updates `secrets/secrets.yaml` so the new host can decrypt it.
 
-## 10. Validate the config
+## 10. Validate and switch the new machine
 
-From the repo root:
-
-```bash
-git add -A
-sudo nixos-rebuild build --flake .#$newhost
-nix build .#homeConfigurations.wesbragagt.activationPackage
-```
-
-Or use the repo helper:
+On the new machine, stage the files needed by the flake and run:
 
 ```bash
-./scripts/validate-config.sh --host $newhost
+rebuild build
+rebuild
 ```
 
-If it fails, look at the last `error:` line first.
+The command detects the current host. If it fails, inspect the last
+`error:` line.
 
-## 11. Switch the new machine
+## 11. Set up the Bitwarden agent
 
-On the new machine:
-
-```bash
-sudo nixos-rebuild switch --flake .#$newhost
-```
+Linux Home Manager installs the headless agent. Authenticate and unlock it
+using [the Bitwarden guide](../README.md#headless-bitwarden-ssh-agent).
+New hosts use manual unlock unless configured separately for systemd credentials.
+Icebox reads its API key from SOPS and its master password from a systemd
+credential bound to its host and user account. Macpro has its own
+`~/.dotfiles/nixos` configuration and uses a systemd credential
+bound to its host and user account. See the [secrets guide](../secrets/README.md#bitwarden-credentials)
+to provision those credentials after setup.
 
 ## 12. Verify host-side secret decryption
 
 To test that the machine can decrypt with its host key:
 
 ```bash
-sudo env SOPS_AGE_KEY_CMD='ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key' sops -d secrets/secrets.yaml
+sudo env SOPS_AGE_KEY_CMD='ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key' sops -d secrets/secrets.yaml >/dev/null
 ```
 
 That checks the host recipient path directly.
 
-## 13. Commit the host addition
+## 13. Record the host addition
 
-This repo is GitOps-oriented, so commit the host addition after validation:
-
-```bash
-git add -A
-git commit -m "Add $newhost host"
-```
+Review and stage the host files and any recipient changes before committing.
+Keep unrelated changes out of that commit.
 
 ## Files you will usually touch
 

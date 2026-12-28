@@ -1,6 +1,6 @@
-{ ... }:
+{ lib, hostSystem, ... }:
 {
-  home.sessionVariables = {
+  home.sessionVariables = lib.optionalAttrs (lib.hasSuffix "-darwin" hostSystem) {
     SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
   };
 

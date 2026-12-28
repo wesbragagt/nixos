@@ -15,6 +15,7 @@
 #       - *wes_yk2
 #       - *backup
 keys: 
+    - &recovery age1w9whpz77um3vqnymp4ymjqjrvsn480cd8p0hurd4v9xdjqcp6yyqdazr52
     - &nixos-hp age1m8znq9pewhzrhrtamkl2pvy36lq5lwlax82e8c5unq6acaqqz9xsufa4jj
     - &icebox age12jae3kva7yjh4n9v7s6hmx9nhp34ptg75ntqjnstknfvlha4hqcqsft5s2
     - &yubico-1 age1yubikey1qgpjm23gn7q2d7n7jlz5cl43aaflmnxq4437wc92kl8fz8ssfvtnjdk5h94
@@ -22,6 +23,7 @@ keys:
 creation_rules: 
     - path_regex: ^secrets/secrets\.yaml$
       age:
+        - *recovery
         - *nixos-hp
         - *icebox
         - *yubico-1

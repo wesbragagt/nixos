@@ -143,9 +143,6 @@ in
       swappy
       wf-recorder
 
-      # secrets / auth
-      bitwarden-desktop
-
       # desktop / ui
       google-chrome
       firefox
