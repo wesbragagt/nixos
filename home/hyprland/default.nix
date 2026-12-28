@@ -147,6 +147,7 @@ let
 
     exec-once = [workspace 1 silent] foot
     exec-once = [workspace 2 silent] zen-beta
+    ${lib.optionalString (hostProfile.features.t3code or true) "exec-once = [workspace 7 silent] t3code-desktop"}
     exec-once = [workspace 8 silent] obsidian
     exec-once = wl-paste --watch cliphist store
 ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 36 -c $menu -r
