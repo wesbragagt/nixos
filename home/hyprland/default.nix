@@ -11,6 +11,7 @@ let
   transcribeEnabled = hostProfile.features.transcribe or false;
   dictateEnabled = hostProfile.features.dictate or false;
   hasWireless = hostProfile.hasWireless or false;
+  t3codeEnabled = (hostProfile.features or { }).t3code or true;
   hypridle = {
     lockTimeout = 3600;
     dpmsTimeout = 330;
@@ -189,13 +190,23 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     set -euo pipefail
 
     service="hypridle.service"
+    t3_marker="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/t3-awake.lock"
 
     is_active() {
       ${pkgs.systemd}/bin/systemctl --user is-active --quiet "$service"
     }
 
+    # The marker holds the inhibitor pid and can outlive it. /proc/<pid>/exe is also gone for zombies.
+    t3_holding() {
+      [[ -e "$t3_marker" ]] && [[ -e "/proc/$(<"$t3_marker")/exe" ]] && ${pkgs.systemd}/bin/systemctl --user is-active --quiet t3-awake.service
+    }
+
     print_status() {
-      if is_active; then
+      if t3_holding; then
+        text="☕ awake"
+        class="inhibited"
+        tooltip=$'T3 Code threads are running\nIdle is blocked until they finish.'
+      elif is_active; then
         text="💤 idle"
         class="enabled"
         tooltip=$'Idle enabled\nConfigured idle timers can run.\nClick or press Super+Shift+I to keep awake.'
@@ -223,7 +234,11 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
           ${pkgs.libnotify}/bin/notify-send "Idle disabled" "This computer will stay awake." || true
         else
           ${pkgs.systemd}/bin/systemctl --user start "$service"
-          ${pkgs.libnotify}/bin/notify-send "Idle enabled" "Configured idle timers are active." || true
+          if t3_holding; then
+            ${pkgs.libnotify}/bin/notify-send "Idle enabled" "Timers resume when T3 Code threads finish." || true
+          else
+            ${pkgs.libnotify}/bin/notify-send "Idle enabled" "Configured idle timers are active." || true
+          fi
         fi
         print_status
         ;;
@@ -233,6 +248,11 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
         ;;
     esac
   '';
+  t3Awake = pkgs.writeShellApplication {
+    name = "t3-awake";
+    runtimeInputs = [ pkgs.python3 pkgs.systemd pkgs.coreutils config.wayland.windowManager.hyprland.finalPackage ];
+    text = ''exec python3 ${./t3-awake.py}'';
+  };
   suspendIfNoSsh = pkgs.writeShellScriptBin "suspend-if-no-ssh" ''
     set -euo pipefail
 
@@ -429,6 +449,19 @@ in
       ExecStart = "${pkgs.hyprlock}/bin/hyprlock";
       Slice = "session.slice";
     };
+  };
+
+  systemd.user.services.t3-awake = lib.mkIf t3codeEnabled {
+    Unit = {
+      Description = "Hold an idle inhibitor while T3 Code threads run";
+      PartOf = [ "hyprland-session.target" ];
+      After = [ "hyprland-session.target" ];
+    };
+    Service = {
+      ExecStart = "${t3Awake}/bin/t3-awake";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "hyprland-session.target" ];
   };
 
   services.hypridle = {
