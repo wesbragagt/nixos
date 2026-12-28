@@ -50,6 +50,16 @@ in {
     # Keep built-dev's offline license behavior without making Vite watch forever.
     substituteInPlace apps/web/vite.config.ts \
       --replace-fail '...(builtDev ? { watch: { exclude: rolldownWatchExclude } } : {}),' ""
+    # OMP emits session_settled where Pi emits agent_settled. Both mean the session is idle.
+    substituteInPlace packages/provider-pi/src/server/rpc.ts \
+      --replace-fail 'Queue.offer(events, record)' \
+        'Queue.offer(events, record["type"] === "session_settled" ? { ...record, type: "agent_settled" } : record)'
+    # OMP uses a different RPC command for the same discovery response.
+    substituteInPlace packages/provider-pi/src/server/status.ts \
+      --replace-fail '.request({ type: "get_commands" }, timeoutMs)' \
+        '.request({ type: "get_commands" }, timeoutMs).pipe(Effect.catchIf((error) => error instanceof PiRpcError && error.detail === "Unknown command: get_commands", () => connection.request({ type: "get_available_commands" }, timeoutMs)))' \
+      --replace-fail $'resolveProviderProbeTimeoutMs("pi", PI_RPC_DISCOVERY_TIMEOUT_MS, environment),\n    );\n    const { slashCommands' \
+        $'resolveProviderProbeTimeoutMs("pi", PI_RPC_DISCOVERY_TIMEOUT_MS, environment),\n    ).pipe(Effect.catchIf((error) => error instanceof PiRpcError && error.detail === "Unknown command: get_commands", () => connection.request({ type: "get_available_commands" }, resolveProviderProbeTimeoutMs("pi", PI_RPC_DISCOVERY_TIMEOUT_MS, environment))));\n    const { slashCommands'
   '';
 
   nativeBuildInputs = [

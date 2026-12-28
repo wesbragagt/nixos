@@ -6,7 +6,7 @@ defaultThinkingLevel: low
 modelRoles:
   web: web/exa
   advisor: ccflare/gpt-6.2-sol
-  smol: ccflare/gpt-6-luna
+  smol: ccflare/gpt-6.1-terra
   default: ccflare/gpt-6.3-astra
 enabledModels:
   - ccflare/gpt-6.3-astra

@@ -70,6 +70,16 @@ API base:  https://ccflare.dory-pentatonic.ts.net/v1
 
 There is no local better-ccflare instance on any NixOS host managed by this repo.
 
+### OMP model routing
+
+`home/omp/config/config.yml` selects GPT-6.1 Terra for `smol`.
+`home/agents/writers/default.nix` selects Luna for easy tasks, Terra for moderate tasks and Sol for hard tasks through `ompModel`.
+Changing `smol` does not override writer models. Claude Code uses `claudeModel` separately.
+
+### T3 Code with OMP
+
+OMP 18.17.0 sends `session_settled` after a turn. `pkgs/t3code/default.nix` maps it to Pi's `agent_settled` so T3 marks the turn complete. Restart T3 Code after rebuilding to load the patched server.
+
 ### Updating better-ccflare
 
 ```bash
