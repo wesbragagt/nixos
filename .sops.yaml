@@ -18,6 +18,7 @@ keys:
     - &recovery age1w9whpz77um3vqnymp4ymjqjrvsn480cd8p0hurd4v9xdjqcp6yyqdazr52
     - &nixos-hp age1m8znq9pewhzrhrtamkl2pvy36lq5lwlax82e8c5unq6acaqqz9xsufa4jj
     - &icebox age12jae3kva7yjh4n9v7s6hmx9nhp34ptg75ntqjnstknfvlha4hqcqsft5s2
+    - &iceflake age1ymcurxq6w543thdmtcpck6pfd0ckccckxhrnqwk9375yauls8a6sxuaylq
     - &yubico-1 age1yubikey1qgpjm23gn7q2d7n7jlz5cl43aaflmnxq4437wc92kl8fz8ssfvtnjdk5h94
     - &yubico-2 age1yubikey1qfneuxjktjfzq8ryug8w5xlra779srdkf9z9w5q6kdt2dsgj2utxkqjrfge
 creation_rules: 
@@ -26,5 +27,6 @@ creation_rules:
         - *recovery
         - *nixos-hp
         - *icebox
+        - *iceflake
         - *yubico-1
         - *yubico-2

@@ -236,8 +236,7 @@
               dpmsTimeout = 330;
               suspendTimeout = null;
             };
-            # Bootstrap without secrets until this host is enrolled in SOPS.
-            sopsHostKeyPath = null;
+            sopsHostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
           };
         };
 

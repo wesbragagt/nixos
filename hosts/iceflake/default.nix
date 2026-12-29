@@ -2,6 +2,7 @@
 
 let
   hardwareConfig = ./hardware-configuration.nix;
+  inherit (config.sops) secrets;
 in
 {
   imports = (lib.optional (builtins.pathExists hardwareConfig) hardwareConfig) ++ [
@@ -19,6 +20,22 @@ in
   };
 
   networking.hostName = "iceflake";
+
+  sops.secrets.bw_api_key.owner = "wesbragagt";
+
+  home-manager.users.wesbragagt =
+    { config, ... }:
+    {
+      systemd.user.services.bitwarden-ssh-agent.Service = {
+        LoadCredential = "bw_api_key:${secrets.bw_api_key.path}";
+        # Loaded from ~/.config/credstore.encrypted, where scripts/store-bitwarden-password.sh
+        # puts it. A missing file is skipped, which leaves manual unlock working.
+        ImportCredential = "bw_master_password";
+        ExecStart = lib.mkForce "${
+          config.home.file.".local/bin/bitwarden-ssh-agent".source
+        } serve --socket %h/.bitwarden-ssh-agent.sock --config %d/bw_api_key";
+      };
+    };
 
   networking.networkmanager.settings.connection."wifi.wake-on-wlan" = 8;
 

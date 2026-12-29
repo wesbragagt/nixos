@@ -79,6 +79,9 @@ the password at the prompt:
 )
 ```
 
+Iceflake reads the same two credentials. Run `scripts/store-bitwarden-password.sh`
+there once to store the password and check that the agent unlocks.
+
 Macpro uses its separate `~/.dotfiles/nixos` configuration and is not a SOPS
 recipient. Its user service reads a master password from
 `~/.config/credstore.encrypted/bw_master_password`. `systemd-creds` encrypts
@@ -145,7 +148,7 @@ If automatic unlock fails, try `bitwarden-ssh-agent unlock` and check the
 
 Because this repo uses a single shared GitOps secrets file, include every recipient that should be able to decrypt it:
 
-- only hosts trusted with every entry, currently `icebox` and `nixos-hp`
+- only hosts trusted with every entry, currently `icebox`, `iceflake`, and `nixos-hp`
 - one or more YubiKey recipients for admin access
 - the password-protected recovery recipient
 
