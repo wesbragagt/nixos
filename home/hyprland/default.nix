@@ -152,7 +152,6 @@ let
     exec-once = [workspace 8 silent] obsidian
     exec-once = wl-paste --watch cliphist store
 ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 36 -c $menu -r
-    exec-once = swaync
     exec-once = blueman-applet
     exec-once = swww-daemon
 
