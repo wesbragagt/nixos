@@ -37,13 +37,12 @@ in
     {
       systemd.user.services.bitwarden-ssh-agent.Service = {
         LoadCredential = "bw_api_key:${secrets.bw_api_key.path}";
-        # Kept out of SOPS so the vault password never enters git.
-        LoadCredentialEncrypted = "bw_master_password:%h/.config/credstore.encrypted/bw_master_password";
-        # Empty defaults let the agent start for manual unlock if either file is missing.
-        SetCredential = [
-          "bw_master_password:"
-          "bw_api_key:"
-        ];
+        # Loaded from ~/.config/credstore.encrypted, kept out of SOPS so the vault
+        # password never enters git. A missing file is skipped, which leaves manual
+        # unlock working. An empty password would make the agent exit.
+        ImportCredential = "bw_master_password";
+        # The empty default lets the agent start if the API key is missing.
+        SetCredential = "bw_api_key:";
         ExecStart = lib.mkForce "${
           config.home.file.".local/bin/bitwarden-ssh-agent".source
         } serve --socket %h/.bitwarden-ssh-agent.sock --config %d/bw_api_key";
