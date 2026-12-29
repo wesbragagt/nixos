@@ -55,32 +55,21 @@ Every recipient in the shared file rule can decrypt every entry, including
 Bitwarden master password is not in SOPS. Do not add it. The API key is a single TOML string containing
 `client_id` and `client_secret`.
 
-Icebox passes the API key from SOPS and the master password from
-`~/.config/credstore.encrypted/bw_master_password` to its user service.
-`systemd-creds` encrypts the password for the icebox host and user. Root access
-to icebox permits recovery of both. Linux hosts without startup credentials use
-manual unlock.
+Icebox and iceflake pass the API key from SOPS and the master password from
+`~/.config/credstore.encrypted/bw_master_password` to their user service.
+`systemd-creds` encrypts the password for that host and user. Root access
+to either host permits recovery of both. Linux hosts without startup credentials
+use manual unlock.
 
-To provision or rotate the password on icebox, run this in a terminal and type
-the password at the prompt:
+To provision or rotate the password on either host, run this there from the
+repository root and type the password at the prompt:
 
 ```bash
-(
-  set -eu
-  umask 077
-  dir="$HOME/.config/credstore.encrypted"
-  install -d -m 700 "$dir"
-  tmp=$(mktemp "$dir/.bw_master_password.XXXXXXXX")
-  systemd-ask-password -n "Bitwarden master password:" |
-    systemd-creds encrypt --user --with-key=host --name=bw_master_password - - > "$tmp"
-  test -s "$tmp"
-  mv "$tmp" "$dir/bw_master_password"
-  systemctl --user restart bitwarden-ssh-agent
-)
+./scripts/store-bitwarden-password.sh
 ```
 
-Iceflake reads the same two credentials. Run `scripts/store-bitwarden-password.sh`
-there once to store the password and check that the agent unlocks.
+The script restarts the agent and checks that it unlocks. If it does not, the
+script removes the stored password so manual unlock still works.
 
 Macpro uses its separate `~/.dotfiles/nixos` configuration and is not a SOPS
 recipient. Its user service reads a master password from

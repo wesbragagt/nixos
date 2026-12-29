@@ -18,6 +18,7 @@ This repo is already structured for multiple hosts. The main things to do are:
 2. add the host to `flake.nix`
 3. add the new machine's SSH host key as a SOPS recipient if it should decrypt shared secrets
 4. build and switch that host
+5. store the Bitwarden master password on it once, so its SSH agent unlocks at boot
 
 This guide assumes:
 - the new machine will run NixOS
@@ -195,6 +196,14 @@ If you have more YubiKeys or backup keys, keep them in the same rule.
 
 ## 9. Re-wrap existing secrets
 
+Do this on a machine that can already decrypt the file. With an enrolled
+YubiKey plugged in, any checkout works, including the new machine. Load the
+YubiKey identity first if `~/.config/sops/age/keys.txt` does not have it:
+
+```bash
+age-plugin-yubikey --identity >> ~/.config/sops/age/keys.txt
+```
+
 After changing recipients, re-wrap the encrypted files:
 
 ```bash
@@ -217,14 +226,35 @@ The command detects the current host. If it fails, inspect the last
 
 ## 11. Set up the Bitwarden agent
 
-Linux Home Manager installs the headless agent. Authenticate and unlock it
-using [the Bitwarden guide](../README.md#headless-bitwarden-ssh-agent).
-New hosts use manual unlock unless configured separately for systemd credentials.
-Icebox reads its API key from SOPS and its master password from a systemd
-credential bound to its host and user account. Macpro has its own
-`~/.dotfiles/nixos` configuration and uses a systemd credential
-bound to its host and user account. See the [secrets guide](../secrets/README.md#bitwarden-credentials)
-to provision those credentials after setup.
+Linux Home Manager installs the headless agent. It holds the SSH keys used for
+Git signing and GitHub, so commits and pushes fail until it is unlocked.
+
+For a host that is not a SOPS recipient, sign in and unlock by hand after each
+boot. See [the Bitwarden guide](../README.md#headless-bitwarden-ssh-agent).
+
+For an enrolled host, unlock at boot instead:
+
+1. Copy `inherit (config.sops) secrets;`, `sops.secrets.bw_api_key.owner`, and the
+   `bitwarden-ssh-agent` service block from `hosts/iceflake/default.nix` into
+   `hosts/$newhost/default.nix`. The module arguments must include `config` and `lib`.
+2. Stage the change and run `rebuild`.
+3. Store the master password. The script prompts for it, encrypts it for this
+   host and user, and checks that the agent unlocks:
+
+   ```bash
+   ./scripts/store-bitwarden-password.sh
+   ```
+
+4. Check GitHub access, then reboot and run `ssh-add -l` again:
+
+   ```bash
+   ssh-add -l
+   ssh -T git@github.com
+   ```
+
+Root on the host can recover the master password. See the
+[secrets guide](../secrets/README.md#bitwarden-credentials) before using this on
+a machine you do not fully trust.
 
 ## 12. Verify host-side secret decryption
 
@@ -264,6 +294,19 @@ Check the configured identity path in `modules/sops.nix`:
 ```nix
 sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 ```
+
+### `git commit` or `git push` hangs or fails
+
+The agent is locked or not running. `No private key found for public key` and
+`Permission denied (publickey)` both mean this. Check it:
+
+```bash
+systemctl --user status bitwarden-ssh-agent
+ssh-add -l
+```
+
+If the service failed, the stored password is probably wrong. Run
+`./scripts/store-bitwarden-password.sh` again.
 
 ### I only want Home Manager on a non-NixOS machine
 

@@ -12,7 +12,7 @@ tags:
 
 # Add a YubiKey as a SOPS age Recipient
 
-Each enrolled YubiKey can decrypt the entire shared file, including the Bitwarden API key. Icebox also needs its enrolled host key and local master password credential for automatic unlock.
+Each enrolled YubiKey can decrypt the entire shared file, including the Bitwarden API key. Icebox and iceflake also need their enrolled host key and local master password credential for automatic unlock.
 
 ## Prerequisites
 

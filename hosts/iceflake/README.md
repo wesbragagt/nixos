@@ -67,8 +67,11 @@ Reboot to test the new generation. Keep the previous working generation availabl
 in the boot menu for recovery. If `rebuild` is unavailable on that installation,
 stop and arrange the documented helper before proceeding.
 
-System secrets are disabled for bootstrap. Follow `secrets/README.md` to enroll
-the host before enabling `sopsHostKeyPath` in its flake profile.
+The host key in `/etc/ssh/ssh_host_ed25519_key` is a SOPS recipient. After a
+reinstall, restore that key, or set `sopsHostKeyPath = null` in the flake profile
+and remove the `bw_api_key` settings from `default.nix` until the new key is
+[enrolled](../../docs/add-another-machine.md#6-add-this-machine-as-a-sops-recipient).
+Then run `./scripts/store-bitwarden-password.sh` to restore automatic Bitwarden unlock.
 
 ## Automatic disk unlock
 

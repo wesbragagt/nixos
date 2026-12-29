@@ -14,7 +14,7 @@ sudo systemctl start NetworkManager   # or `wpa_supplicant` / `iwctl` for wifi
 sudo nixos-generate-config --root /mnt
 
 # 3. Pull this repo
-nix-shell -p git --run 'git clone https://github.com/wesbragagt/nixos-config /mnt/etc/nixos'
+nix-shell -p git --run 'git clone https://github.com/wesbragagt/nixos /mnt/etc/nixos'
 
 # 4. Carve out a host directory and move the generated hardware file in
 HOST=<newhost>
@@ -46,7 +46,7 @@ git -C /mnt/etc/nixos add -A
 sudo nixos-install --flake /mnt/etc/nixos#$HOST --root /mnt
 
 # 9. Reboot, log in, then on the running system:
-git clone https://github.com/wesbragagt/nixos-config ~/nixos-config
+git clone https://github.com/wesbragagt/nixos ~/nixos-config
 cd ~/nixos-config
 rebuild
 ```
@@ -314,7 +314,7 @@ into the system or relying on distro defaults.
 CLI/dotfile parts of `home/` work on Ubuntu/Arch/etc. The desktop configuration (Hyprland, Quickshell, Thunar) is managed for NixOS hosts.
 
 ```bash
-nix run home-manager/master -- switch --flake github:wesbragagt/nixos-config#wesbragagt
+nix run home-manager/master -- switch --flake github:wesbragagt/nixos#wesbragagt
 ```
 
 ## Work Git identity
@@ -388,8 +388,8 @@ git -C "$git_test_dir" -c gpg.ssh.allowedSignersFile="$git_test_dir/allowed_sign
 
 Remove the test directory after checking it.
 
-Icebox and macpro each unlock with a systemd credential encrypted for their
-user and host. Icebox reads its API key from SOPS. See
+Icebox, iceflake, and macpro each unlock with a systemd credential encrypted for
+their user and host. Icebox and iceflake read the API key from SOPS. See
 [secrets/README.md](secrets/README.md#bitwarden-credentials) for credential
 setup and rotation. Other Linux hosts use manual unlock after the
 service starts.
@@ -407,7 +407,7 @@ ssh -t macpro-nixos 'bitwarden-ssh-agent unlock --control-socket "/run/user/$(id
 [Edit or recover the shared SOPS file](secrets/README.md#recover-access-to-the-shared-file)
 with an enrolled YubiKey or the encrypted age recovery key and its passphrase.
 
-Icebox requires `secrets/secrets.yaml`, its enrolled SSH host key, and its
-local master password credential for automatic unlock. Every recipient can decrypt every entry. New hosts can
+Icebox and iceflake each require `secrets/secrets.yaml`, their enrolled SSH host key,
+and a local master password credential for automatic unlock. Every recipient can decrypt every entry. New hosts can
 leave `sopsHostKeyPath = null` and unlock Bitwarden manually.
 See [host enrollment](docs/add-another-machine.md#6-add-this-machine-as-a-sops-recipient).
