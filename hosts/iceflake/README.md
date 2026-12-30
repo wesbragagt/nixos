@@ -6,8 +6,8 @@ The shared graphics module enables both 64-bit and 32-bit graphics support.
 The desktop uses this repository's Hyprland configuration.
 
 Idle activity locks the session after five minutes and turns off displays after
-five and a half minutes. It does not suspend the laptop; closing the lid still
-suspends it unless docked.
+five and a half minutes. It does not suspend the laptop. Closing the lid
+suspends it on battery only; it stays awake on external power and when docked.
 
 With the LG connected through an AMD display output, it extends the desktop
 above the laptop screen while the lid is open. Drag windows between the two
@@ -72,6 +72,30 @@ reinstall, restore that key, or set `sopsHostKeyPath = null` in the flake profil
 and remove the `bw_api_key` settings from `default.nix` until the new key is
 [enrolled](../../docs/add-another-machine.md#6-add-this-machine-as-a-sops-recipient).
 Then run `./scripts/store-bitwarden-password.sh` to restore automatic Bitwarden unlock.
+
+## Health dashboard
+
+Enabled with the `health-dashboard` feature flag. Setup and usage:
+[docs/health-dashboard.md](../../docs/health-dashboard.md).
+
+## Wake over Wi-Fi
+
+NetworkManager arms the Wi-Fi card to wake the suspended laptop on a magic
+packet. Get the card's MAC address on iceflake while it is awake:
+
+```bash
+cat /sys/class/net/wlp191s0/address
+```
+
+Send the packet from a machine on the same LAN, because Tailscale is down while
+the laptop sleeps. Use that LAN's broadcast address:
+
+```bash
+wakeonlan -i <broadcast-address> <mac-address>
+```
+
+This only works while the sleeping card is still connected to Wi-Fi. If
+repeated packets do nothing, open the lid or press a key.
 
 ## Automatic disk unlock
 
