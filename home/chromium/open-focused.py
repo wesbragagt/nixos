@@ -6,7 +6,7 @@ import shlex
 import sys
 
 windows = json.loads(subprocess.check_output([os.environ['HYPRCTL'], 'clients', '-j']))
-chromium = [window for window in windows if window['class'] == 'chromium-browser' and window['mapped'] and window['focusHistoryID'] >= 0]
+chromium = [window for window in windows if window['class'].lower() == 'chromium-browser' and window['mapped'] and window['focusHistoryID'] >= 0]
 args = []
 if chromium:
     window = min(chromium, key=lambda item: item['focusHistoryID'])
