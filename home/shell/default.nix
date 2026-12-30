@@ -9,7 +9,6 @@
 }:
 let
   isDarwin = lib.hasSuffix "-darwin" hostSystem;
-  isLinux = lib.hasSuffix "-linux" hostSystem;
   managedHostName =
     let
       name = hostProfile.name or null;
@@ -41,13 +40,6 @@ ${lib.optionalString isDarwin ''
     if [[ -z "$SSH_AUTH_SOCK" && -S "$HOME/.bitwarden-ssh-agent.sock" ]]; then
       export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
     fi
-
-''}${lib.optionalString isLinux ''
-    # uv-managed venv pythons are downloaded standalone builds that don't get the
-    # wrappedPython LD_LIBRARY_PATH prefix, so wheels that dlopen libstdc++ (duckdb,
-    # pyarrow, ...) fail to import. Expose the nix-ld library path here so uv's
-    # spawned interpreters inherit it.
-    export LD_LIBRARY_PATH="/run/current-system/sw/share/nix-ld/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 ''}    __flake_host() {
       local host
@@ -156,6 +148,9 @@ in
     };
     shellAliases = commonAliases;
     initContent = lib.mkMerge [
+      (lib.optionalString (!isDarwin) ''
+        uv() { LD_LIBRARY_PATH="/run/current-system/sw/share/nix-ld/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" command uv "$@"; }
+      '')
       (shellBootstrap + ''
         if [[ $options[zle] = on && -t 0 && -t 1 ]]; then
           source <(${lib.getExe config.programs.fzf.package} --zsh)
