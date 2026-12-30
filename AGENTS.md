@@ -40,6 +40,7 @@ Operational checklist for this repo.
 - `flake.nix` — host entries + standalone HM output
 - `common.nix` — shared base (user, ssh, sudo, locale, core packages)
 - `modules/*.nix` — system features (graphics/audio/fonts/hyprland/login/keyboard/tailscale)
+- `modules/health-dashboard/` — Grafana + Prometheus dashboard behind the `health-dashboard` feature flag (`docs/health-dashboard.md`)
 - `hosts/<host>/default.nix` — host-specific settings
 - `home/wesbragagt.nix` — HM entrypoint
 - `home/hyprland/` — Hyprland Home Manager wiring; `default.nix` generates `hyprland.conf`, and `hyprlock.conf` is store-managed from the repo file

@@ -296,6 +296,13 @@ service state, action progress, or an action error. Stopping pauses monitoring
 but does not disable startup at boot. This indicator does not check enrollment or compliance
 results.
 
+## Health dashboard
+
+Set `health-dashboard: true` under `features:` in `/etc/nixos/features.yaml`
+to run Grafana and Prometheus for the machine, reachable only on the tailnet.
+The flag defaults to false. Follow [docs/health-dashboard.md](docs/health-dashboard.md)
+to turn it on and approve its Tailscale node.
+
 ## npm global packages
 
 npm global installs are routed into `~/.npm-global` by the dedicated Home Manager
