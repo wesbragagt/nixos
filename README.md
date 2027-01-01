@@ -96,6 +96,17 @@ Exec=foot -e nvim
 
 To manage the same entry with Home Manager, set `xdg.dataFile."applications/my-notes.desktop".text` in `home/apps/default.nix` to the desktop entry above, then stage the change and run `rebuild`.
 
+### Battle.net and World of Warcraft
+
+`home/battle-net/` installs the `battle-net` command and two launcher entries on hosts with the `gaming` feature.
+
+- `Battle.net` runs `battle-net` and opens the client. The first run downloads the installer.
+- `World of Warcraft: Forever` runs `battle-net wow` and opens the game without a Play click. Battle.net ignores a launch command sent before sign-in finishes, so `launch-wow.bat` starts the client, watches its log for the sign-in line, then sends the command. It gives up after about 2 minutes. Click Play if sign-in took longer.
+
+Both entries share one session, held by a lock on `$XDG_RUNTIME_DIR/battle-net.lock`. Opening either entry again focuses the running window. If only Battle.net is open, the WoW entry focuses it and does not start the game.
+
+Everything runs inside gamescope. The rules for its window class in `home/hyprland/default.nix` put it on workspace 9 in fullscreen. In testing, `grim` captured only the wallpaper there. Use `gamescopectl screenshot` instead.
+
 ### System generation retention
 
 `common.nix` keeps at most 7 NixOS system generations after each weekly

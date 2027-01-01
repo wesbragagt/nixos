@@ -165,9 +165,10 @@ ${wirelessAutostartLine}    exec-once = nwg-dock-hyprland -p bottom -lp end -i 3
     windowrulev2 = tile, class:^(steam_app_default)$, title:^(Battle[.]net)$
     windowrulev2 = nomaxsize, class:^(steam_app_battlenet)$, title:^Battle[.]net( Login)?$
     windowrulev2 = tile, class:^(steam_app_battlenet)$, title:^Battle[.]net( Login)?$
-    # Battle.net Login keeps its 388x719 form with 2px borders inside the tile.
-    windowrulev2 = pseudo, class:^(steam_app_battlenet)$, title:^Battle[.]net Login$
-    windowrulev2 = size 392 723, class:^(steam_app_battlenet)$, title:^Battle[.]net Login$
+    # The battle-net launcher runs inside gamescope, so its window class is gamescope.
+    windowrulev2 = workspace 9, class:^(gamescope)$
+    # Gamescope renders at the monitor size; fullscreen keeps it unscaled so clicks land under the cursor.
+    windowrulev2 = fullscreen, class:^(gamescope)$
   '';
   reloadHyprland = ''
     (
